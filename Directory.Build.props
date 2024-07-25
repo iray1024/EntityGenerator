@@ -1,0 +1,11 @@
+<Project>
+
+  <PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>	
+		<Product>EntityGenerator</Product>
+		<AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+  </PropertyGroup>
+
+</Project>

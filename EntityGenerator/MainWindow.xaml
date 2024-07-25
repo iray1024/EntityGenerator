@@ -1,0 +1,75 @@
+﻿<ui:FluentWindow
+    x:Class="EntityGenerator.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:EntityGenerator"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="EntityGenerator"
+    Width="1200"
+    Height="802"
+    MinWidth="900"
+    MinHeight="700"
+    ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+    ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    Closing="OnClosing"
+    ExtendsContentIntoTitleBar="True"
+    Loaded="OnLoaded"
+    RenderOptions.BitmapScalingMode="Fant"
+    SizeChanged="OnSizeChanged"
+    SnapsToDevicePixels="True"
+    UseLayoutRounding="True"
+    WindowCornerPreference="Default"
+    WindowStartupLocation="CenterScreen"
+    WindowStyle="None"
+    mc:Ignorable="d">
+    <Grid>
+        <ui:TitleBar
+            x:Name="TitleBar"
+            Title="EntityGenerator"
+            Grid.Row="0"
+            CloseWindowByDoubleClickOnIcon="False" />
+
+        <ContentPresenter
+            x:Name="Loader"
+            HorizontalAlignment="Right"
+            Panel.ZIndex="9999999" />
+
+        <ContentPresenter
+            x:Name="RootContentDialog"
+            Grid.Row="0"
+            Panel.ZIndex="9999" />
+
+        <ui:NavigationView
+            x:Name="NavigationView"
+            Grid.Row="0"
+            Padding="22,10,22,10"
+            EnableDebugMessages="True"
+            FooterMenuItemsSource="{Binding ViewModel.FooterMenuItems, Mode=OneWay}"
+            FrameMargin="0"
+            IsBackButtonVisible="Visible"
+            IsPaneToggleVisible="True"
+            MenuItemsSource="{Binding ViewModel.MenuItems, Mode=OneWay}"
+            Navigating="OnNavigating"
+            OpenPaneLength="180"
+            PaneClosed="NavigationView_OnPaneClosed"
+            PaneDisplayMode="Left"
+            PaneOpened="NavigationView_OnPaneOpened"
+            SelectionChanged="OnNavigationSelectionChanged"
+            TitleBar="{Binding ElementName=TitleBar, Mode=OneWay}"
+            Transition="FadeInWithSlide">
+            <ui:NavigationView.Header>
+                <StackPanel x:Name="PageHeaderContainer" Margin="32,32,42,20">
+                    <ui:TextBlock x:Name="PageHeader" FontTypography="Title" />
+                    <ContentPresenter x:Name="Presenter" />
+                </StackPanel>
+            </ui:NavigationView.Header>
+            <ui:NavigationView.ContentOverlay>
+                <Grid>
+                    <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
+                </Grid>
+            </ui:NavigationView.ContentOverlay>
+        </ui:NavigationView>
+    </Grid>
+</ui:FluentWindow>
