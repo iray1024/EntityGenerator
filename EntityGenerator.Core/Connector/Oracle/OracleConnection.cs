@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
+using EntityGenerator.Core.Framework.Utils;
 using SqlSugar;
 using System.Net;
 
@@ -27,6 +28,7 @@ internal class OracleConnection : IConnection
     /// <summary>
     /// 主机地址
     /// </summary>
+    [JsonConverter(typeof(IPAddressJsonConverter))]
     public IPAddress Host { get; set; } = null!;
 
     /// <summary>

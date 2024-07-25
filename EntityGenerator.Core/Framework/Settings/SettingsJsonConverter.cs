@@ -1,4 +1,6 @@
-﻿using EntityGenerator.Core.Connector.Oracle;
+﻿using EntityGenerator.Core.Connector.Abstractions;
+using EntityGenerator.Core.Connector.Oracle;
+using SqlSugar;
 using Wpf.Ui.Appearance;
 
 namespace EntityGenerator.Core.Framework.Settings;
@@ -44,69 +46,31 @@ internal class SettingsJsonConverter<T> : JsonConverter<T>
                         break;
                     case nameof(settings.Connections):
                         {
-                            var propertyDict = new Dictionary<string, string>();
-
                             while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
                             {
-                                if (reader.TokenType is JsonTokenType.EndObject)
-                                {
-                                    var (key, dbType) = propertyDict.FirstOrDefault(x => x.Key.Equals("DbType", StringComparison.OrdinalIgnoreCase));
-
-                                    if (string.IsNullOrWhiteSpace(dbType))
-                                    {
-                                        throw new JsonException();
-                                    }
-
-                                    if (dbType == "3")
-                                    {
-                                        var conn = new OracleConnection
-                                        {
-                                            Id = propertyDict["Id"],
-                                            Sort = int.Parse(propertyDict["Sort"]),
-                                            DbType = SqlSugar.DbType.Oracle,
-                                            Host = System.Net.IPAddress.Parse(propertyDict["Host"]),
-                                            Port = int.Parse(propertyDict["Port"]),
-                                            Database = propertyDict["Database"],
-                                            Mode = (OracleInstanceLocateMode)int.Parse(propertyDict["Mode"]),
-                                            Username = propertyDict["Username"],
-                                            Password = propertyDict["Password"]
-                                        };
-
-                                        settings.Connections.Add(conn);
-                                    }
-
-                                    propertyDict.Clear();
-                                }
-
                                 if (reader.TokenType is JsonTokenType.StartObject)
                                 {
-                                    reader.Read();
-                                }
+                                    using var doc = JsonDocument.ParseValue(ref reader);
 
-                                if (reader.TokenType is JsonTokenType.PropertyName)
-                                {
-                                    var connectionProperyName = reader.GetString()!;
-
-                                    reader.Read();
-
-                                    var value = reader.TokenType switch
+                                    if (doc.RootElement.TryGetProperty(nameof(IConnection.DbType), out var dbTypeProperty))
                                     {
-                                        JsonTokenType.None => throw new NotImplementedException(),
-                                        JsonTokenType.StartObject => throw new NotImplementedException(),
-                                        JsonTokenType.EndObject => throw new NotImplementedException(),
-                                        JsonTokenType.StartArray => throw new NotImplementedException(),
-                                        JsonTokenType.EndArray => throw new NotImplementedException(),
-                                        JsonTokenType.PropertyName => throw new NotImplementedException(),
-                                        JsonTokenType.Comment => throw new NotImplementedException(),
-                                        JsonTokenType.String => reader.GetString(),
-                                        JsonTokenType.Number => reader.GetInt32().ToString(),
-                                        JsonTokenType.True => throw new NotImplementedException(),
-                                        JsonTokenType.False => throw new NotImplementedException(),
-                                        JsonTokenType.Null => throw new NotImplementedException(),
-                                        _ => throw new NotImplementedException(),
-                                    };
+                                        var dbType = dbTypeProperty.GetInt32();
 
-                                    propertyDict.Add(connectionProperyName, value!);
+                                        switch (dbType)
+                                        {
+                                            case (int)DbType.Oracle:
+                                                var connection = JsonSerializer.Deserialize<OracleConnection>(doc.RootElement.GetRawText());
+
+                                                if (connection is not null)
+                                                {
+                                                    settings.Connections.Add(connection);
+                                                }
+
+                                                break;
+                                            default:
+                                                break;
+                                        }
+                                    }
                                 }
                             }
                         }
