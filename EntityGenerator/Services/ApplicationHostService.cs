@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Abstractions;
+using EntityGenerator.Views.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Windows;
@@ -39,6 +40,6 @@ internal class ApplicationHostService(IServiceProvider serviceProvider) : IHoste
             return;
         }
 
-        _ = mainWindow.NavigationView.Navigate(typeof(AudioLibraryPage));
+        _ = mainWindow.NavigationView.Navigate(typeof(EmptyPage));
     }
 }

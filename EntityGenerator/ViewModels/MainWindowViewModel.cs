@@ -1,17 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using EntityGenerator.Abstractions;
 using EntityGenerator.Core;
 using EntityGenerator.Core.Abstractions;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
+using EntityGenerator.Settings;
 using EntityGenerator.Views.Pages;
+using SqlSugar;
 using System.Collections.ObjectModel;
-using System.Windows.Controls;
-using System.Windows.Input;
+using System.Windows;
 using System.Windows.Media;
 using Wpf.Ui;
 using Wpf.Ui.Controls;
-using MenuItem = Wpf.Ui.Controls.MenuItem;
 
 namespace EntityGenerator.ViewModels;
 
@@ -20,18 +19,11 @@ public partial class MainWindowViewModel : ObservableObject
 {
     private readonly ILoaderProvider _loaderProvider;
     private readonly INavigationService _navigationService;
+    private static readonly RectangleGeometry _defaultClipSetting = new(new Rect(0, 0, 24, 24), 4, 4);
 
     public MainWindowViewModel(INavigationService navigationService)
     {
-        var plugins = AppCore.GetServices<INavigationMenuPlugin>();
-
-        foreach (var plugin in plugins)
-        {
-            foreach (var item in plugin.Connections)
-            {
-                Connections.Add(item);
-            }
-        }
+        ProcessCollectionMenu();
 
         _loaderProvider = AppCore.GetRequiredService<ILoaderProvider>();
         _navigationService = navigationService;
@@ -40,7 +32,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<object> _connections =
     [
-        
+
     ];
 
     [ObservableProperty]
@@ -49,55 +41,39 @@ public partial class MainWindowViewModel : ObservableObject
         new NavigationViewItem("设置", SymbolRegular.Settings24, typeof(SettingsPage))
     ];
 
-    private void ProcessPlaylistMenu()
+    private void ProcessCollectionMenu()
     {
         var commandBindings = AppCore.GetRequiredService<ICommandBinding>();
-        var connectionProvider = AppCore.GetRequiredService<IConnectionListProvider>();
+        var settingsService = AppCore.GetRequiredService<ISettingsService>();
 
         var newConnectionMenuItem = new NavigationViewItem()
         {
             Name = "新建连接",
             IsMenuElement = false,
             Content = "新建连接+",
-            TargetPageTag = "Connection",
+            TargetPageTag = "NewConnection",
             Command = commandBindings.AddConnectionCommand
         };
 
         Connections.Add(newConnectionMenuItem);
 
-        foreach (var item in connectionProvider.Connections.OrderBy(x => x.Database))
+        foreach (var item in settingsService.Settings.Connections.OrderBy(x => x.Sort))
         {
-            var navViewItem = new NavigationViewItem(item.Name, typeof(DatabasePage))
+            var navViewItem = new NavigationViewItem(item.Id, typeof(DatabasePage))
             {
-                TargetPageTag = $"_playlist_{item.Id}",
+                TargetPageTag = $"_connection_{item.Id}",
             };
 
-            var coverItem = item.Audios.FirstOrDefault();
+            var dbIcon = GetDbIcon(item.DbType);
 
-            if (coverItem is not null)
+            if (dbIcon is not null)
             {
-                if (coverItem.IsVirualWebSource)
+                navViewItem.Icon = new ImageIcon()
                 {
-                    var cover = !string.IsNullOrEmpty(coverItem.CoverUri)
-                        ? ImageSourceFactory.CreateWebSource(coverItem.CoverUri)
-                        : (ImageSource)Application.Current.Resources["AlbumFallback"];
-
-                    navViewItem.Icon = new ImageIcon()
-                    {
-                        Source = cover,
-                        Width = 24,
-                        Height = 24,
-                    };
-                }
-                else
-                {
-                    navViewItem.Icon = new ImageIcon()
-                    {
-                        Source = coverItem.Cover,
-                        Width = 24,
-                        Height = 24
-                    };
-                }
+                    Source = GetDbIcon(item.DbType),
+                    Width = 24,
+                    Height = 24
+                };
 
                 if (navViewItem.Icon is not null)
                 {
@@ -105,7 +81,20 @@ public partial class MainWindowViewModel : ObservableObject
                 }
             }
 
-            MenuItems.Add(navViewItem);
+            Connections.Add(navViewItem);
         }
+    }
+
+    private static ImageSource? GetDbIcon(DbType dbType)
+    {
+        return dbType switch
+        {
+            DbType.MySql => null,
+            DbType.SqlServer => null,
+            DbType.Sqlite => null,
+            DbType.Oracle => null,
+            DbType.PostgreSQL => null,
+            _ => null,
+        };
     }
 }

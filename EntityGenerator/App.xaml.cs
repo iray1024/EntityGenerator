@@ -36,7 +36,7 @@ public partial class App : Application
         })
         .Build();
 
-    public static ISnackbarService Snackbar { get; } = new Lazy<ISnackbarService>(AppCore.GetRequiredService<ISnackbarService>).Value;
+    public static ISnackbarService Snackbar { get; } = new Lazy<ISnackbarService>(_host.Services.GetRequiredService<ISnackbarService>).Value;
 
     public static new MainWindow MainWindow => (MainWindow)AppCore.GetRequiredService<IWindow>();
 

@@ -10,6 +10,16 @@ namespace EntityGenerator.Core.Connector.Oracle;
 internal class OracleConnection : IConnection
 {
     /// <summary>
+    /// 标识符
+    /// </summary>
+    public string Id { get; set; } = Guid.NewGuid().ToString("D").Replace("-", string.Empty);
+
+    /// <summary>
+    /// 排序
+    /// </summary>
+    public int Sort { get; set; }
+
+    /// <summary>
     /// 数据库类型
     /// </summary>
     public DbType DbType { get; set; }

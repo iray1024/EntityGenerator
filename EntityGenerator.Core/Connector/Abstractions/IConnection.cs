@@ -9,6 +9,16 @@ namespace EntityGenerator.Core.Connector.Abstractions;
 public interface IConnection
 {
     /// <summary>
+    /// 标识符
+    /// </summary>
+    string Id { get; set; }
+
+    /// <summary>
+    /// 排序号
+    /// </summary>
+    int Sort { get; set; }
+
+    /// <summary>
     /// 数据库类型
     /// </summary>
     DbType DbType { get; set; }
