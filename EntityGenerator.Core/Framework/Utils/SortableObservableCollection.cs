@@ -39,7 +39,7 @@ public class SortableObservableCollection<T> : ObservableCollection<T>
         base.InsertItem(index, item);
     }
 
-    public void AddRange(IEnumerable<T> source)
+    public virtual void AddRange(IEnumerable<T> source)
     {
         foreach (var item in source)
         {

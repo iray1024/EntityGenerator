@@ -55,7 +55,6 @@ public partial class MainWindow : IWindow
         var pageType = args.Page.GetType();
 
         NavigationView.HeaderVisibility =
-            pageType != typeof(DatabasePage) &&
             pageType != typeof(SettingsPage)
                 ? Visibility.Collapsed
                 : Visibility.Visible;
@@ -66,7 +65,7 @@ public partial class MainWindow : IWindow
         }
     }
 
-    private async void OnNavigationSelectionChanged(object sender, RoutedEventArgs e)
+    private void OnNavigationSelectionChanged(object sender, RoutedEventArgs e)
     {
         if (sender is not NavigationView navigationView)
         {
@@ -75,7 +74,7 @@ public partial class MainWindow : IWindow
 
         PageHeader.Text = navigationView.SelectedItem?.Content.ToString();
 
-        await ProcessConnectionNavigation(navigationView);
+        ProcessConnectionNavigation(navigationView);
     }
 
     private void OnThemeChanged(ApplicationTheme currentApplicationTheme, Color systemAccent)
@@ -104,7 +103,7 @@ public partial class MainWindow : IWindow
         }
     }
 
-    private static async Task ProcessConnectionNavigation(NavigationView navigationView)
+    private static async void ProcessConnectionNavigation(NavigationView navigationView)
     {
         if (navigationView.SelectedItem?.TargetPageType == typeof(DatabasePage))
         {
@@ -122,13 +121,9 @@ public partial class MainWindow : IWindow
                 if (connection is not null)
                 {
                     page.ViewModel.Connection = connection;
-                    page.ViewModel.Schemas.Clear();
-                    page.ViewModel.Tables.Clear();
+                    page.ViewModel.Clear();
 
-                    await Application.Current.Dispatcher.InvokeAsync(async () =>
-                    {
-                        await page.ViewModel.LoadSchemasAsync();
-                    });
+                    await page.ViewModel.LoadSchemasAsync();
                 }
             }
         }

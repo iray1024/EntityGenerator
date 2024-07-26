@@ -27,6 +27,8 @@ public partial class DatabasePage : Page
     {
         if (e.Source is TextBlock { DataContext: SchemaModel model })
         {
+            FilterBox.Clear();
+
             await ViewModel.LoadTableMetadata(model);
         }
     }
@@ -68,6 +70,14 @@ public partial class DatabasePage : Page
         foreach (var item in ViewModel.Tables)
         {
             item.IsSelected = false;
+        }
+    }
+
+    private void FilterBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (e.Source is Wpf.Ui.Controls.TextBox textBox)
+        {
+            ViewModel.FilterText = textBox.Text;
         }
     }
 }

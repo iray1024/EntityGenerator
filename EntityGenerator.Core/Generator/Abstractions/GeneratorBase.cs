@@ -33,9 +33,9 @@ internal abstract class GeneratorBase : IEntityGenerator
     {
         if (!string.IsNullOrWhiteSpace(tableMetadata.Description))
         {
-            Builder.AppendLine("\t/// <summary>");
-            Builder.AppendLine($"\t/// {tableMetadata.Description}");
-            Builder.AppendLine("\t/// <summary>");
+            Builder.AppendLine("/// <summary>");
+            Builder.AppendLine($"/// {tableMetadata.Description}");
+            Builder.AppendLine("/// <summary>");
         }
 
         Builder.AppendLine($"[SugarTable(\"{tableMetadata.TableName}\")]");

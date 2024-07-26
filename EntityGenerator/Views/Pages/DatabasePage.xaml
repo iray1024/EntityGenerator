@@ -17,10 +17,27 @@
 
     <Grid Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=local:DatabasePage, Mode=FindAncestor}}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
             <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+
         <Grid Grid.Row="0">
+            <ui:TextBox
+                x:Name="FilterBox"
+                Height="36"
+                MinWidth="120"
+                HorizontalAlignment="Left"
+                IsEnabled="{Binding ViewModel.Tables.Count, Converter={StaticResource ListNotEmptyConverter}}"
+                PlaceholderText="输入表名过滤"
+                TextChanged="FilterBox_TextChanged" />
+            <ui:Button
+                HorizontalAlignment="Right"
+                Click="Button_Click"
+                Content="生成" />
+
+        </Grid>
+
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="2*" />
@@ -80,38 +97,25 @@
                     HorizontalAlignment="Stretch"
                     VerticalContentAlignment="Top"
                     d:ItemsSource="{d:SampleData ItemCount=2}"
-                    ItemsSource="{Binding ViewModel.Tables, Mode=OneWay}">
+                    ItemsSource="{Binding ViewModel.TablesView, Mode=OneWay}">
                     <ui:ListView.ItemTemplate>
                         <DataTemplate DataType="{x:Type models:TableModel}">
                             <Grid>
-                                <CheckBox Content="{Binding Metadata.TableName}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                <CheckBox
+                                    HorizontalAlignment="Left"
+                                    Content="{Binding Metadata.TableName}"
+                                    IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+
+                                <TextBlock
+                                    Margin="0,0,24,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Text="{Binding Metadata.Description}" />
                             </Grid>
                         </DataTemplate>
                     </ui:ListView.ItemTemplate>
                 </ui:ListView>
-                <!--<ui:DataGrid
-                    Name="ColumnListView"
-                    d:ItemsSource="{d:SampleData ItemCount=2}"
-                    AutoGenerateColumns="False"
-                    IsReadOnly="True"
-                    ItemsSource="{Binding ViewModel.CurrentColumns, Mode=TwoWay}">
-                    <DataGrid.Columns>
-                        <DataGridCheckBoxColumn Width="30" Binding="{Binding IsSelected, Mode=TwoWay}" />
-                        <DataGridTextColumn Binding="{Binding Metadata.ColumnName}" Header="列名" />
-                        <DataGridTextColumn Binding="{Binding Metadata.IsPrimaryKey}" Header="是否主键" />
-                        <DataGridTextColumn Binding="{Binding Metadata.IsIdentity}" Header="是否自增列" />
-                        <DataGridTextColumn Binding="{Binding Metadata.IsNullable}" Header="是否可空" />
-                        <DataGridTextColumn Binding="{Binding Metadata.DataType}" Header="数据类型" />
-                    </DataGrid.Columns>
-                </ui:DataGrid>-->
             </Grid>
-        </Grid>
-
-        <Grid Grid.Row="1">
-            <ui:Button
-                HorizontalAlignment="Center"
-                Click="Button_Click"
-                Content="生成" />
         </Grid>
     </Grid>
 </Page>

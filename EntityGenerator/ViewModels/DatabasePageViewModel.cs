@@ -7,7 +7,9 @@ using EntityGenerator.Core.Generator.Abstractions;
 using EntityGenerator.Core.Generator.Metadata;
 using EntityGenerator.Core.Models;
 using SqlSugar;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Threading;
 
 namespace EntityGenerator.ViewModels;
@@ -20,16 +22,36 @@ public partial class DatabasePageViewModel : ObservableObject
     [ObservableProperty]
     private SortableObservableCollection<SchemaModel> _schemas = default!;
 
+    private readonly SortableObservableCollection<TableModel> _tables = default!;
+
     [ObservableProperty]
-    private SortableObservableCollection<TableModel> _tables = default!;
+    private string _filterText = string.Empty;
 
     public DatabasePageViewModel()
     {
         Schemas = new SortableObservableCollection<SchemaModel>([], SchemaSortComparer.Ascending);
-        Tables = new SortableObservableCollection<TableModel>([], TableSortComparer.Ascending);
+        _tables = new FilteableSortableObservableCollection<TableModel>([], TableSortComparer.Ascending);
+
+        TablesView = CollectionViewSource.GetDefaultView(_tables);
+        TablesView.Filter = o => ((TableModel)o).Metadata.TableName.StartsWith(FilterText, StringComparison.OrdinalIgnoreCase);
     }
 
     public IConnection Connection { get; set; } = default!;
+
+    public ICollectionView TablesView { get; }
+
+    public ICollection<TableModel> Tables => _tables;
+
+    public void Clear()
+    {
+        Schemas.Clear();
+        _tables.Clear();
+    }
+
+    partial void OnFilterTextChanged(string value)
+    {
+        TablesView.Refresh();
+    }
 
     public async Task LoadSchemasAsync()
     {
@@ -44,23 +66,17 @@ public partial class DatabasePageViewModel : ObservableObject
         {
             AppCore.Loading();
 
-            await Application.Current.Dispatcher.InvokeAsync(async () =>
-            {
-                var schemas = await _sqlSugarClient.Ado.SqlQueryAsync<dynamic>("SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME");
+            var schemas = await Task.Run(() => _sqlSugarClient.Ado.SqlQueryAsync<dynamic>("SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME"));
 
-                Schemas.Clear();
+            Schemas.Clear();
 
-                Schemas.AddRange(schemas.Cast<IDictionary<string, object>>()
-                    .Select(x => new SchemaModel { Name = x["USERNAME"].ToString()! }));
-            }, DispatcherPriority.Background);
-        }
-        catch (Exception e)
-        {
-
+            Schemas.AddRange(schemas.Cast<IDictionary<string, object>>()
+                .Select(x => new SchemaModel { Name = x["USERNAME"].ToString()! }));
         }
         finally
         {
             AppCore.Loaded();
+
         }
     }
 
@@ -77,45 +93,38 @@ public partial class DatabasePageViewModel : ObservableObject
         {
             AppCore.Loading();
 
-            await Task.Run(async () =>
+            var tables = await Task.Run(() =>
             {
-                await Application.Current.Dispatcher.InvokeAsync(() =>
+                return _sqlSugarClient.DbMaintenance.GetTableInfoList((x, y) =>
                 {
-                    var tables = _sqlSugarClient.DbMaintenance.GetTableInfoList((x, y) =>
+                    return x is DbType.Oracle
+                        ? $"""
+                                    SELECT 
+                                        at.OWNER, 
+                                        at.TABLE_NAME name, 
+                                        (select COMMENTS from user_tab_comments where t.table_name=table_name )  as Description
+                                        FROM ALL_TABLES at
+                                        INNER JOIN user_tables t ON at.TABLE_NAME = t.table_name
+                                        WHERE OWNER = '{model.Name}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
+                                        and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
+                                        and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
+                                        ORDER BY name
+                                    """
+                        : y;
+                })
+                .Select(x => new TableModel
+                {
+                    IsSelected = false,
+                    Metadata = new TableMetadata
                     {
-                        if (x is DbType.Oracle)
-                        {
-                            return $"""
-                                SELECT 
-                                    at.OWNER, 
-                                    at.TABLE_NAME name, 
-                                    (select COMMENTS from user_tab_comments where t.table_name=table_name )  as Description
-                                    FROM ALL_TABLES at
-                                    INNER JOIN user_tables t ON at.TABLE_NAME = t.table_name
-                                    WHERE OWNER = '{model.Name}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
-                                    and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
-                                    and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
-                                    ORDER BY name
-                                """;
-                        }
-
-                        return y;
-                    })
-                    .Select(x => new TableModel
-                    {
-                        IsSelected = false,
-                        Metadata = new TableMetadata
-                        {
-                            TableName = x.Name,
-                            Description = x.Description
-                        }
-                    });
-
-                    Tables.Clear();
-                    Tables.AddRange(tables);
-
-                }, DispatcherPriority.Background);
+                        TableName = x.Name,
+                        Description = x.Description
+                    }
+                });
             });
+
+            _tables.Clear();
+            _tables.AddRange(tables);
         }
         finally
         {
@@ -218,11 +227,6 @@ public partial class DatabasePageViewModel : ObservableObject
 
         var connector = AppCore.GetRequiredKeyedService<IConnector>(Connection.DbType);
 
-        if (connector is null)
-        {
-            return null;
-        }
-
-        return connector.Connect(Connection);
+        return connector?.Connect(Connection);
     }
 }
