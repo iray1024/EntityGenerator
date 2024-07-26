@@ -125,7 +125,10 @@ public partial class MainWindow : IWindow
                     page.ViewModel.Schemas.Clear();
                     page.ViewModel.Tables.Clear();
 
-                    await page.ViewModel.LoadSchemasAsync();
+                    await Application.Current.Dispatcher.InvokeAsync(async () =>
+                    {
+                        await page.ViewModel.LoadSchemasAsync();
+                    });
                 }
             }
         }

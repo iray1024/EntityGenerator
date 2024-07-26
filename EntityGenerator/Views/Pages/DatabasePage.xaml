@@ -57,17 +57,23 @@
                 </ui:ListView>
             </Grid>
 
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="1" Margin="12,0,0,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="30" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <ui:TextBlock
-                    Grid.Row="0"
-                    Margin="34,0,0,0"
-                    FontTypography="Subtitle"
-                    Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
-                    Text="表名" />
+                <Grid Grid.Row="0">
+                    <CheckBox
+                        Margin="5,0,0,2"
+                        Checked="OnTableAllChecked"
+                        IsThreeState="True"
+                        Unchecked="OnTableAllUnChecked" />
+                    <ui:TextBlock
+                        Margin="34,0,0,0"
+                        FontTypography="Subtitle"
+                        Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
+                        Text="表名" />
+                </Grid>
                 <ui:ListView
                     Name="TableListView"
                     Grid.Row="1"

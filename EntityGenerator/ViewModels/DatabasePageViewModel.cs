@@ -44,18 +44,15 @@ public partial class DatabasePageViewModel : ObservableObject
         {
             AppCore.Loading();
 
-            await Task.Run(async () =>
+            await Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-                await Application.Current.Dispatcher.InvokeAsync(async () =>
-                {
-                    var schemas = await _sqlSugarClient.Ado.SqlQueryAsync<dynamic>("SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME");
+                var schemas = await _sqlSugarClient.Ado.SqlQueryAsync<dynamic>("SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME");
 
-                    Schemas.Clear();
+                Schemas.Clear();
 
-                    Schemas.AddRange(schemas.Cast<IDictionary<string, object>>()
-                        .Select(x => new SchemaModel { Name = x["USERNAME"].ToString()! }));
-                }, DispatcherPriority.Background);
-            });
+                Schemas.AddRange(schemas.Cast<IDictionary<string, object>>()
+                    .Select(x => new SchemaModel { Name = x["USERNAME"].ToString()! }));
+            }, DispatcherPriority.Background);
         }
         catch (Exception e)
         {

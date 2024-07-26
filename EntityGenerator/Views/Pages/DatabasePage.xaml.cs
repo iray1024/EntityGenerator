@@ -54,4 +54,20 @@ public partial class DatabasePage : Page
             AppCore.Loaded();
         }
     }
+
+    private void OnTableAllChecked(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in ViewModel.Tables)
+        {
+            item.IsSelected = true;
+        }
+    }
+
+    private void OnTableAllUnChecked(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in ViewModel.Tables)
+        {
+            item.IsSelected = false;
+        }
+    }
 }
