@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using EntityGenerator.Core.Framework.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
@@ -51,6 +52,9 @@ public static class AppCore
     {
         _serviceProvider = serviceProvider;
     }
+
+    public static void Loading() => GetRequiredService<ILoaderProvider>().Loading();
+    public static void Loaded() => GetRequiredService<ILoaderProvider>().Loaded();
 
     public static void Exit()
     {

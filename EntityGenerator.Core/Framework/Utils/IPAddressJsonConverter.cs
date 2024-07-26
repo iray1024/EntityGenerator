@@ -8,9 +8,17 @@ internal sealed class IPAddressJsonConverter : JsonConverter<IPAddress>
     {
         var ipString = reader.GetString();
 
-        return string.IsNullOrWhiteSpace(ipString)
-            ? null
-            : IPAddress.Parse(ipString);
+        if (string.IsNullOrWhiteSpace(ipString))
+        {
+            return null;
+        }
+
+        if ("localhost".Equals(ipString, StringComparison.OrdinalIgnoreCase))
+        {
+            return IPAddress.Loopback;
+        }
+
+        return IPAddress.Parse(ipString);
     }
 
     public override void Write(Utf8JsonWriter writer, IPAddress value, JsonSerializerOptions options)

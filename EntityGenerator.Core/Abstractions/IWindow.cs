@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 
-namespace EntityGenerator.Abstractions;
+namespace EntityGenerator.Core.Abstractions;
 
 public interface IWindow
 {

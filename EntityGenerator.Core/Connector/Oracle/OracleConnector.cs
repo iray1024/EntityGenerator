@@ -1,12 +1,11 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
-using EntityGenerator.Core.Connector.Oracle;
 using EntityGenerator.Core.Framework.Attributes;
 using SqlSugar;
 
-namespace EntityGenerator.Core.Connector;
+namespace EntityGenerator.Core.Connector.Oracle;
 
-[Inject<IConnector>]
-internal class Connector : IConnector
+[Inject<IConnector>(ServiceKey = DbType.Oracle)]
+internal class OracleConnector : IConnector
 {
     #region Template
     private const string _oracleConnectionStringTemplate = "DATA SOURCE=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={HOST})(PORT={PORT})))(CONNECT_DATA=(SERVER=DEDICATED)({MODE})));PASSWORD={PASSWORD};USER ID={USERID};";

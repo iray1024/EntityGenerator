@@ -59,7 +59,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         foreach (var item in settingsService.Settings.Connections.OrderBy(x => x.Sort))
         {
-            var navViewItem = new NavigationViewItem(item.Id, typeof(DatabasePage))
+            var navViewItem = new NavigationViewItem(item.Database, typeof(DatabasePage))
             {
                 TargetPageTag = $"_connection_{item.Id}",
             };

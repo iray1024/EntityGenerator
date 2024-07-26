@@ -1,5 +1,5 @@
-﻿using EntityGenerator.Abstractions;
-using EntityGenerator.Core;
+﻿using EntityGenerator.Core;
+using EntityGenerator.Core.Abstractions;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Extensions;
 using EntityGenerator.Services;

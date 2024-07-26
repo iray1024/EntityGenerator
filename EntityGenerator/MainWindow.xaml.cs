@@ -1,5 +1,5 @@
-﻿using EntityGenerator.Abstractions;
-using EntityGenerator.Core;
+﻿using EntityGenerator.Core;
+using EntityGenerator.Core.Abstractions;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Settings;
@@ -62,11 +62,11 @@ public partial class MainWindow : IWindow
 
         if (pageType == typeof(DatabasePage))
         {
-            ProcessPlaylistUpdateWithoutNavigated();
+            ProcessUpdateWithoutNavigated();
         }
     }
 
-    private void OnNavigationSelectionChanged(object sender, RoutedEventArgs e)
+    private async void OnNavigationSelectionChanged(object sender, RoutedEventArgs e)
     {
         if (sender is not NavigationView navigationView)
         {
@@ -75,7 +75,7 @@ public partial class MainWindow : IWindow
 
         PageHeader.Text = navigationView.SelectedItem?.Content.ToString();
 
-        ProcessPlaylistNavigation(navigationView);
+        await ProcessConnectionNavigation(navigationView);
     }
 
     private void OnThemeChanged(ApplicationTheme currentApplicationTheme, Color systemAccent)
@@ -104,7 +104,7 @@ public partial class MainWindow : IWindow
         }
     }
 
-    private static void ProcessPlaylistNavigation(NavigationView navigationView)
+    private static async Task ProcessConnectionNavigation(NavigationView navigationView)
     {
         if (navigationView.SelectedItem?.TargetPageType == typeof(DatabasePage))
         {
@@ -121,13 +121,17 @@ public partial class MainWindow : IWindow
 
                 if (connection is not null)
                 {
-                    AppCore.GetRequiredService<ILoaderProvider>().Loading();
+                    page.ViewModel.Connection = connection;
+                    page.ViewModel.Schemas.Clear();
+                    page.ViewModel.Tables.Clear();
+
+                    await page.ViewModel.LoadSchemasAsync();
                 }
             }
         }
     }
 
-    private static void ProcessPlaylistUpdateWithoutNavigated()
+    private static void ProcessUpdateWithoutNavigated()
     {
         var settingsService = AppCore.GetRequiredService<ISettingsService>();
         var page = AppCore.GetRequiredService<DatabasePage>();

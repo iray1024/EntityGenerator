@@ -1,6 +1,9 @@
 ﻿using EntityGenerator.Core;
 using EntityGenerator.Core.Framework.Attributes;
+using EntityGenerator.Core.Models;
 using EntityGenerator.ViewModels;
+using SqlSugar;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace EntityGenerator.Views.Pages;
@@ -19,4 +22,36 @@ public partial class DatabasePage : Page
     }
 
     public DatabasePageViewModel ViewModel { get; set; }
+
+    private async void TextBlock_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.Source is TextBlock { DataContext: SchemaModel model })
+        {
+            await ViewModel.LoadTableMetadata(model);
+        }
+    }
+
+    private async void Button_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            AppCore.Loading();
+
+            await Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                var tables = ViewModel.Tables.Where(x => x.IsSelected).ToList();
+
+                foreach (var table in tables)
+                {
+                    await ViewModel.LoadColumnMetadata(table);
+                }
+
+                await DatabasePageViewModel.Generate(tables);
+            });
+        }
+        finally
+        {
+            AppCore.Loaded();
+        }
+    }
 }
