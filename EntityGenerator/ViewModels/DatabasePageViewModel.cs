@@ -1,23 +1,32 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EntityGenerator.Core;
 using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Core.Framework.Utils;
 using EntityGenerator.Core.Generator.Abstractions;
-using EntityGenerator.Core.Generator.Metadata;
+using EntityGenerator.Core.Metadata;
 using EntityGenerator.Core.Models;
+using EntityGenerator.Views.Windows;
 using SqlSugar;
 using System.ComponentModel;
+using System.Data;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Threading;
+using Wpf.Ui;
+using Wpf.Ui.Controls;
+using DbType = SqlSugar.DbType;
 
 namespace EntityGenerator.ViewModels;
 
+/// <summary>
+/// 数据库页面视图模型
+/// </summary>
 [Inject]
 public partial class DatabasePageViewModel : ObservableObject
 {
-    private ISqlSugarClient? _sqlSugarClient;
+    private IMetadataLoader? _metadataLoader;
 
     [ObservableProperty]
     private SortableObservableCollection<SchemaModel> _schemas = default!;
@@ -36,28 +45,60 @@ public partial class DatabasePageViewModel : ObservableObject
         TablesView.Filter = o => ((TableModel)o).Metadata.TableName.StartsWith(FilterText, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// 连接对象
+    /// </summary>
     public IConnection Connection { get; set; } = default!;
 
+    /// <summary>
+    /// 表的视图（用于过滤，过滤不会影响数据源，只会对数据视图进行操作）
+    /// </summary>
     public ICollectionView TablesView { get; }
 
+    /// <summary>
+    /// 表的集合
+    /// </summary>
     public ICollection<TableModel> Tables => _tables;
 
+    private bool _canGenerate = false;
+    public bool CanGenerate
+    {
+        get => _canGenerate;
+        set
+        {
+            _canGenerate = value;
+            OnPropertyChanged(nameof(CanGenerate));
+        }
+    }
+
+    /// <summary>
+    /// 切换连接时清除集合数据（因为查询元数据开启了缓存，这里就没必要缓存了，释放数据绑定的内存压力）
+    /// </summary>
     public void Clear()
     {
         Schemas.Clear();
-        _tables.Clear();
+        Tables.Clear();
     }
 
+    /// <summary>
+    /// 过滤器文本变更时刷新集合视图
+    /// </summary>
+    /// <param name="value"></param>
     partial void OnFilterTextChanged(string value)
     {
         TablesView.Refresh();
     }
 
-    public async Task LoadSchemasAsync()
+    /// <summary>
+    /// 加载模式
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task LoadSchemasAsync(CancellationToken cancellationToken = default)
     {
-        _sqlSugarClient = GetDbClient();
+        _metadataLoader = GetMetadataLoader();
 
-        if (_sqlSugarClient is null)
+        if (_metadataLoader is null)
         {
             return;
         }
@@ -66,25 +107,42 @@ public partial class DatabasePageViewModel : ObservableObject
         {
             AppCore.Loading();
 
-            var schemas = await Task.Run(() => _sqlSugarClient.Ado.SqlQueryAsync<dynamic>("SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME"));
+            var schemas = await Task.Run(() => _metadataLoader.LoadSchemasAsync(cancellationToken), cancellationToken);
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
 
             Schemas.Clear();
+            Schemas.AddRange(schemas.Select(x => new SchemaModel { Name = x }));
+        }
+        catch
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
 
-            Schemas.AddRange(schemas.Cast<IDictionary<string, object>>()
-                .Select(x => new SchemaModel { Name = x["USERNAME"].ToString()! }));
+            throw;
         }
         finally
         {
             AppCore.Loaded();
-
         }
     }
 
-    public async Task LoadTableMetadata(SchemaModel model)
+    /// <summary>
+    /// 加载表元数据
+    /// </summary>
+    /// <param name="model"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task LoadTablesAsync(SchemaModel model, CancellationToken cancellationToken = default)
     {
-        _sqlSugarClient = GetDbClient();
+        _metadataLoader = GetMetadataLoader();
 
-        if (_sqlSugarClient is null)
+        if (_metadataLoader is null)
         {
             return;
         }
@@ -93,38 +151,24 @@ public partial class DatabasePageViewModel : ObservableObject
         {
             AppCore.Loading();
 
-            var tables = await Task.Run(() =>
+            var tables = await Task.Run(() => _metadataLoader.LoadTablesAsync(model.Name, cancellationToken), cancellationToken);
+
+            if (cancellationToken.IsCancellationRequested)
             {
-                return _sqlSugarClient.DbMaintenance.GetTableInfoList((x, y) =>
-                {
-                    return x is DbType.Oracle
-                        ? $"""
-                                    SELECT 
-                                        at.OWNER, 
-                                        at.TABLE_NAME name, 
-                                        (select COMMENTS from user_tab_comments where t.table_name=table_name )  as Description
-                                        FROM ALL_TABLES at
-                                        INNER JOIN user_tables t ON at.TABLE_NAME = t.table_name
-                                        WHERE OWNER = '{model.Name}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
-                                        and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
-                                        and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
-                                        ORDER BY name
-                                    """
-                        : y;
-                })
-                .Select(x => new TableModel
-                {
-                    IsSelected = false,
-                    Metadata = new TableMetadata
-                    {
-                        TableName = x.Name,
-                        Description = x.Description
-                    }
-                });
-            });
+                return;
+            }
 
             _tables.Clear();
-            _tables.AddRange(tables);
+            _tables.AddRange(tables.Select(x => new TableModel { IsSelected = false, Metadata = x }));
+        }
+        catch
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            throw;
         }
         finally
         {
@@ -132,93 +176,134 @@ public partial class DatabasePageViewModel : ObservableObject
         }
     }
 
-    public async Task LoadColumnMetadata(TableModel table)
+    /// <summary>
+    /// 加载列元数据
+    /// </summary>
+    /// <param name="table"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task LoadColumnMetadata(TableModel table, CancellationToken cancellationToken = default)
     {
-        _sqlSugarClient = GetDbClient();
+        _metadataLoader = GetMetadataLoader();
 
-        if (_sqlSugarClient is null)
+        if (_metadataLoader is null)
         {
             return;
         }
 
-        await Application.Current.Dispatcher.InvokeAsync(async () =>
+        try
         {
-            //_sqlSugarClient.Aop.OnError = e =>
-            //{
+            var columns = await Task.Run(() => _metadataLoader.LoadColumnsAsync(table.Metadata, cancellationToken), cancellationToken);
 
-            //};
-
-            //var cols = await _sqlSugarClient.Ado.SqlQueryAsync<object>("""
-            //    select      
-            //         t1.table_name as TableName,   
-            //         t6.comments as TableComment,        
-            //         t1.column_id as Id, 
-            //         t1.column_name as DbColumnName,     
-            //         t5.comments as ColumnComment,       
-            //         t1.data_type as DataType,     
-            //         t1.data_length as Length,        
-            //         t1.data_precision as Precision,  
-            //         t1.data_scale as Scale,     
-            //         t1.nullable as Nullable
-            //    from user_tab_columns t1   
-            //    left join user_col_comments t5 on   t1.table_name = t5.table_name and t1.column_name = t5.column_name 
-            //    left join user_tab_comments t6 on  t1.table_name = t6.table_name
-            //    where t1.table_name='TBOSS_INFO'
-            //    order by t1.table_name, t1.column_id
-            //    """);
-
-            //foreach (var item in cols.Cast<IDictionary<string, object>>())
-            //{
-            //    var metadata = new ColumnMetadata()
-            //    {
-            //        Table = table.Metadata
-            //    };
-
-            //    metadata.ColumnName = item["DBCOLUMNNAME"].ToString();
-            //    metadata.Description = item["TABLECOMMENT"]?.ToString();
-            //    //metadata.DataType = 
-            //    //metadata.IsPrimaryKey = 
-            //}
-
-            var columns = _sqlSugarClient.DbMaintenance.GetColumnInfosByTableName(table.Metadata.TableName)
-                .Select(x => new ColumnModel
-                {
-                    Metadata = new ColumnMetadata
-                    {
-                        Table = table.Metadata,
-                        ColumnName = x.DbColumnName,
-                        Description = x.ColumnDescription,
-                        DataType = x.DataType,
-                        IsPrimaryKey = x.IsPrimarykey,
-                        IsIdentity = x.IsIdentity,
-                        IsNullable = x.IsNullable,
-                        IsJson = x.IsJson
-                    }
-                })
-                .ToArray();
-
-            table.Metadata.Columns = columns.Select(x => x.Metadata).ToArray();
-        });
-    }
-
-    public static async Task Generate(IEnumerable<TableModel> tables)
-    {
-        var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(DbType.Oracle);
-
-        await generator
-            .WithNamespace("System.Linq")
-            .Generate(tables.Select(x => x.Metadata), x =>
+            if (cancellationToken.IsCancellationRequested)
             {
-                x.Interfaces.Add("IEntity");
-                x.Interfaces.Add("ILogable");
+                return;
+            }
 
-                x.SetNamespace("PK.SSO.SqlSugar.Entity")
-                    .SetBaseClass("EntityBase");
+            table.Metadata.Columns = [.. columns];
+        }
+        catch
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
 
-            });
+            throw;
+        }
     }
 
-    private ISqlSugarClient? GetDbClient()
+    /// <summary>
+    /// 生成实体文件
+    /// </summary>
+    /// <returns></returns>
+    public async Task Generate()
+    {
+        var generateWindow = new GenerateWindow();
+
+        generateWindow.Owner = AppCore.MainWindow;
+
+        var configResult = generateWindow.ShowDialog();
+
+        if (configResult != true)
+        {
+            return;
+        }
+
+        var tables = Tables.Where(x => x.IsSelected).ToList();
+
+        var cts = new CancellationTokenSource();
+        var dialogService = AppCore.GetRequiredService<IContentDialogService>();
+
+        var dialog = new ContentDialog
+        {
+            DialogHost = dialogService.GetDialogHost(),
+            Content = "正在生成中",
+            Title = "导出实体",
+            IsFooterVisible = true,
+            CloseButtonText = "取消",
+        };
+
+        dialog.Closed += async (s, e) =>
+        {
+            await cts.CancelAsync();
+        };
+
+        await Application.Current.Dispatcher.InvokeAsync(() => dialog.ShowAsync());
+
+        try
+        {
+            await Task.Run(async () =>
+            {
+                foreach (var table in tables)
+                {
+                    if (cts.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    await Task.Run(async () =>
+                    {
+                        Application.Current.Dispatcher.Invoke(() => dialog.Content = $"正在加载表: {table.Metadata.TableName} 的元数据");
+
+                        await LoadColumnMetadata(table, cts.Token);
+                    }, cts.Token);
+                }
+
+                Application.Current.Dispatcher.Invoke(() => dialog.Content = "导出中...");
+
+                var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(DbType.Oracle);
+
+                await generator
+                    .UsingNamespace("System.Linq")
+                    .Generate(tables.Select(x => x.Metadata), x =>
+                    {
+                        x.Interfaces.Add("IEntity");
+                        x.Interfaces.Add("ILogable");
+
+                        x.SetNamespace("PK.SSO.SqlSugar.Entity")
+                            .SetBaseClass("EntityBase");
+
+                    });
+            }, cts.Token);
+
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                dialog.Content = "导出成功!";
+                dialog.CloseButtonText = "关闭";
+            });
+        }
+        catch (TaskCanceledException)
+        {
+
+        }
+    }
+
+    /// <summary>
+    /// 获取 SqlSugar 数据库客户端对象
+    /// </summary>
+    /// <returns></returns>
+    private IMetadataLoader? GetMetadataLoader()
     {
         if (Connection == null)
         {
@@ -228,5 +313,21 @@ public partial class DatabasePageViewModel : ObservableObject
         var connector = AppCore.GetRequiredKeyedService<IConnector>(Connection.DbType);
 
         return connector?.Connect(Connection);
+    }
+
+    /// <summary>
+    /// 绑定的命令用于实现全选CheckBox的三种状态控制
+    /// </summary>
+    /// <param name="checkBox"></param>
+    [RelayCommand]
+    private void OnSingleChecked(CheckBox checkBox)
+    {
+        var AtLeastOneSelected = CanGenerate = Tables.Any(x => x.IsSelected);
+
+        checkBox.IsChecked = Tables.All(x => x.IsSelected)
+            ? true
+            : AtLeastOneSelected
+                ? null
+                : false;
     }
 }

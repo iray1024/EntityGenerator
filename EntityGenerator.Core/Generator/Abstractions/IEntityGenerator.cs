@@ -4,7 +4,7 @@ namespace EntityGenerator.Core.Generator.Abstractions;
 
 public interface IEntityGenerator
 {
-    Task Generate(IEnumerable<TableMetadata> tableMetadatas, Action<EntityGeneratorConfigurationBuilder> builder);
+    IEntityGenerator UsingNamespace(string @namespace);
 
-    IEntityGenerator WithNamespace(string @namespace);
+    Task Generate(IEnumerable<TableMetadata> tableMetadatas, Action<EntityGeneratorConfigurationBuilder> builder);
 }

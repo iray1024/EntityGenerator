@@ -1,7 +1,6 @@
 ﻿using EntityGenerator.Core;
-using EntityGenerator.Core.Abstractions;
 using EntityGenerator.Core.Framework.Abstractions;
-using EntityGenerator.Extensions;
+using EntityGenerator.Core.Generator;
 using EntityGenerator.Services;
 using EntityGenerator.Settings;
 using Microsoft.Extensions.Configuration;
@@ -30,6 +29,17 @@ public partial class App : Application
             services.AddSingleton<IContentDialogService, ContentDialogService>();
 
             services.AddFrameworkCore();
+
+            services.AddOptions<GenerateOptions>()
+                .Configure<ISettingsService, IServiceProvider>((options, settings, provider) =>
+                {
+                    options.Namespace = settings.Settings.GenerateOptions.Namespace;
+                    options.Suffix = settings.Settings.GenerateOptions.Suffix;
+                    options.BaseClass = settings.Settings.GenerateOptions.BaseClass;
+                    options.Interfaces = settings.Settings.GenerateOptions.Interfaces;
+                    options.Usings = settings.Settings.GenerateOptions.Usings;
+                    options.OutputPath = settings.Settings.GenerateOptions.OutputPath;
+                });
 
             services.AddTransientFromNamespace("EntityGenerator.Views", AppCore.Assembly);
             services.AddTransientFromNamespace("EntityGenerator.ViewModels", AppCore.Assembly);

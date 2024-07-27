@@ -1,10 +1,9 @@
 ﻿using EntityGenerator.Core.Framework.Attributes;
-using Microsoft.Extensions.DependencyInjection;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 
-namespace EntityGenerator.Extensions;
+namespace Microsoft.Extensions.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {

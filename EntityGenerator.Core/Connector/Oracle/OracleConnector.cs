@@ -1,5 +1,7 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
+using EntityGenerator.Core.Metadata;
+using EntityGenerator.Core.Metadata.Oracle;
 using SqlSugar;
 
 namespace EntityGenerator.Core.Connector.Oracle;
@@ -11,13 +13,14 @@ internal class OracleConnector : IConnector
     private const string _oracleConnectionStringTemplate = "DATA SOURCE=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={HOST})(PORT={PORT})))(CONNECT_DATA=(SERVER=DEDICATED)({MODE})));PASSWORD={PASSWORD};USER ID={USERID};";
     #endregion
 
-    public ISqlSugarClient Connect(IConnection connection)
+    public IMetadataLoader Connect(IConnection connection)
     {
-        var connectionString = string.Empty;
-
-        if (connection is OracleConnection oracleConnection)
+        if (connection is not OracleConnection oracleConnection)
         {
-            connectionString = _oracleConnectionStringTemplate
+            throw new ArgumentException("不是可用的Oracle连接对象", nameof(connection));
+        }
+
+        var connectionString = _oracleConnectionStringTemplate
                 .Replace("{HOST}", oracleConnection.Host.ToString())
                 .Replace("{PORT}", oracleConnection.Port.ToString())
                 .Replace("{MODE}", oracleConnection.Mode is OracleInstanceLocateMode.Sid
@@ -25,12 +28,6 @@ internal class OracleConnector : IConnector
                     : $"Service name={oracleConnection.Database}")
                 .Replace("{PASSWORD}", oracleConnection.Password)
                 .Replace("{USERID}", oracleConnection.Username);
-        }
-
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new ArgumentException("参数与数据库驱动参数不匹配", nameof(connection));
-        }
 
         var connectionConfig = new ConnectionConfig
         {
@@ -42,6 +39,6 @@ internal class OracleConnector : IConnector
 
         var db = new SqlSugarClient(connectionConfig);
 
-        return db;
+        return new OracleMetadataLoader(db);
     }
 }

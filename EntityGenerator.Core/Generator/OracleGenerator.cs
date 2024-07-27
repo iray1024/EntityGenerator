@@ -16,12 +16,12 @@ internal sealed class OracleGenerator : GeneratorBase, IEntityGenerator
         {
             if (!string.IsNullOrWhiteSpace(column.Description))
             {
-                Builder.AppendLine("\t/// <summary>");
-                Builder.AppendLine($"\t/// {column.Description}");
-                Builder.AppendLine("\t/// <summary>");
+                Builder.AppendLine("    /// <summary>");
+                Builder.AppendLine($"    /// {column.Description}");
+                Builder.AppendLine("    /// <summary>");
             }
 
-            var attribute = $"\t[SugarColumn(ColumnName = \"{column.ColumnName.ToUpper()}\"";
+            var attribute = $"    [SugarColumn(ColumnName = \"{column.ColumnName.ToUpper()}\"";
 
             if (column.IsPrimaryKey)
             {
@@ -46,7 +46,7 @@ internal sealed class OracleGenerator : GeneratorBase, IEntityGenerator
             attribute += ")]";
 
             Builder.AppendLine(attribute);
-            Builder.AppendLine($"\tpublic {column.DataType}{(column.IsNullable ? "?" : string.Empty)} {column.ColumnName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty)} {{ get; set; }}");
+            Builder.AppendLine($"    public {column.DataType}{(column.IsNullable ? "?" : string.Empty)} {column.ColumnName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty)} {{ get; set; }}");
 
             if (idx != columnMetadatas.Length - 1)
             {

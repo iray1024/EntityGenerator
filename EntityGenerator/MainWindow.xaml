@@ -18,12 +18,6 @@
     Closing="OnClosing"
     ExtendsContentIntoTitleBar="True"
     Loaded="OnLoaded"
-    RenderOptions.BitmapScalingMode="Fant"
-    SnapsToDevicePixels="True"
-    UseLayoutRounding="True"
-    WindowCornerPreference="Default"
-    WindowStartupLocation="CenterScreen"
-    WindowStyle="None"
     mc:Ignorable="d">
     <Grid>
         <ui:TitleBar

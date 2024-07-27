@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using EntityGenerator.Core;
-using EntityGenerator.Core.Abstractions;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Settings;

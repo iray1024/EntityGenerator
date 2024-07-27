@@ -8,6 +8,7 @@ internal abstract class GeneratorBase : IEntityGenerator
 {
     private static readonly string _rootPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "entities");
     protected virtual StringBuilder Builder { get; } = new();
+
     /// <summary>
     /// using的命名空间列表
     /// </summary>
@@ -100,7 +101,7 @@ internal abstract class GeneratorBase : IEntityGenerator
     /// </summary>
     /// <param name="namespace"></param>
     /// <returns></returns>
-    IEntityGenerator IEntityGenerator.WithNamespace(string @namespace)
+    IEntityGenerator IEntityGenerator.UsingNamespace(string @namespace)
     {
         _namespaces.Add(@namespace);
 

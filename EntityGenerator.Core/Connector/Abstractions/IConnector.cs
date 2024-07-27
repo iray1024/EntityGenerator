@@ -1,8 +1,8 @@
-﻿using SqlSugar;
+﻿using EntityGenerator.Core.Metadata;
 
 namespace EntityGenerator.Core.Connector.Abstractions;
 
 public interface IConnector
 {
-    ISqlSugarClient Connect(IConnection connection);
+    IMetadataLoader Connect(IConnection connection);
 }

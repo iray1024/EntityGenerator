@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
+using EntityGenerator.Core.Generator;
 using System.Collections.ObjectModel;
 using Wpf.Ui.Appearance;
 
@@ -10,4 +11,6 @@ public interface ISettings
     public ApplicationTheme Theme { get; set; }
 
     public ObservableCollection<IConnection> Connections { get; }
+
+    public GenerateOptions GenerateOptions { get; set; }
 }

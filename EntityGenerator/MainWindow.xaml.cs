@@ -1,5 +1,4 @@
 ﻿using EntityGenerator.Core;
-using EntityGenerator.Core.Abstractions;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Settings;
@@ -103,8 +102,12 @@ public partial class MainWindow : IWindow
         }
     }
 
+    private static CancellationTokenSource _cancellationTokenSource = new();
     private static async void ProcessConnectionNavigation(NavigationView navigationView)
     {
+        await _cancellationTokenSource.CancelAsync();
+        _cancellationTokenSource = new CancellationTokenSource();
+
         if (navigationView.SelectedItem?.TargetPageType == typeof(DatabasePage))
         {
             var settingsService = AppCore.GetRequiredService<ISettingsService>();
@@ -123,7 +126,7 @@ public partial class MainWindow : IWindow
                     page.ViewModel.Connection = connection;
                     page.ViewModel.Clear();
 
-                    await page.ViewModel.LoadSchemasAsync();
+                    await page.ViewModel.LoadSchemasAsync(_cancellationTokenSource.Token);
                 }
             }
         }

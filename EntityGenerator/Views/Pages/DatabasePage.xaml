@@ -29,15 +29,16 @@
                 HorizontalAlignment="Left"
                 IsEnabled="{Binding ViewModel.Tables.Count, Converter={StaticResource ListNotEmptyConverter}}"
                 PlaceholderText="输入表名过滤"
-                TextChanged="FilterBox_TextChanged" />
+                TextChanged="OnFilterTextChanged" />
             <ui:Button
                 HorizontalAlignment="Right"
-                Click="Button_Click"
-                Content="生成" />
+                Click="OnGenerateButtonClick"
+                Content="生成"
+                IsEnabled="{Binding ViewModel.CanGenerate}" />
 
         </Grid>
 
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" Margin="0,6,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="2*" />
@@ -67,7 +68,7 @@
                     <ui:ListView.ItemTemplate>
                         <DataTemplate DataType="{x:Type models:SchemaModel}">
                             <Grid Margin="5">
-                                <TextBlock MouseLeftButtonDown="TextBlock_MouseLeftButtonDown" Text="{Binding Name}" />
+                                <TextBlock MouseLeftButtonDown="OnSchemaMouseLeftButtonDown" Text="{Binding Name}" />
                             </Grid>
                         </DataTemplate>
                     </ui:ListView.ItemTemplate>
@@ -81,10 +82,10 @@
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0">
                     <CheckBox
+                        x:Name="AllCheckBox"
                         Margin="5,0,0,2"
-                        Checked="OnTableAllChecked"
-                        IsThreeState="True"
-                        Unchecked="OnTableAllUnChecked" />
+                        Click="OnAllCheckBoxClick"
+                        IsThreeState="True" />
                     <ui:TextBlock
                         Margin="34,0,0,0"
                         FontTypography="Subtitle"
@@ -103,14 +104,20 @@
                             <Grid>
                                 <CheckBox
                                     HorizontalAlignment="Left"
+                                    Command="{Binding ViewModel.SingleCheckedCommand, RelativeSource={RelativeSource AncestorType=local:DatabasePage, Mode=FindAncestor}}"
+                                    CommandParameter="{Binding ElementName=AllCheckBox, Mode=OneWay}"
                                     Content="{Binding Metadata.TableName}"
-                                    IsChecked="{Binding IsSelected, Mode=TwoWay}" />
-
+                                    IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                    ToolTip="{Binding Metadata.TableName}" />
                                 <TextBlock
+                                    MaxWidth="360"
                                     Margin="0,0,24,0"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Text="{Binding Metadata.Description}" />
+                                    Text="{Binding Metadata.Description, Mode=OneTime}"
+                                    TextTrimming="WordEllipsis"
+                                    TextWrapping="NoWrap"
+                                    ToolTip="{Binding Metadata.Description}" />
                             </Grid>
                         </DataTemplate>
                     </ui:ListView.ItemTemplate>

@@ -1,4 +1,4 @@
-﻿using EntityGenerator.Core.Abstractions;
+﻿using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Views.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

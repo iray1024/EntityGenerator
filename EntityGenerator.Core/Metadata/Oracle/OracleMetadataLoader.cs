@@ -1,0 +1,168 @@
+﻿using EntityGenerator.Core.Common;
+using EntityGenerator.Core.Generator.Metadata;
+using Oracle.ManagedDataAccess.Client;
+using SqlSugar;
+using System.Data;
+
+namespace EntityGenerator.Core.Metadata.Oracle;
+
+internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetadataLoader
+{
+    public ISqlSugarClient SugarClient { get; } = sugarClient;
+
+    public async Task<IEnumerable<string>> LoadSchemasAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var schemas = await Task.Run(() =>
+                SugarClient.Ado.SqlQueryAsync<dynamic>(
+                    "SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME",
+                    new { },
+                    cancellationToken),
+                cancellationToken);
+
+            return cancellationToken.IsCancellationRequested
+                ? (IEnumerable<string>)([])
+                : schemas.Cast<IDictionary<string, object>>()
+                .Select(x => x["USERNAME"].ToString()!);
+        }
+        catch
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return [];
+            }
+
+            throw;
+        }
+    }
+
+    public async Task<IEnumerable<TableMetadata>> LoadTablesAsync(string schema, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(schema, nameof(schema));
+
+        try
+        {
+            var tables = await Task.Run(() =>
+            {
+                return SugarClient.DbMaintenance.GetTableInfoList((x, y) =>
+                {
+                    return $"""
+                        SELECT 
+                            at.OWNER, 
+                            at.TABLE_NAME name, 
+                            (select COMMENTS from user_tab_comments where t.table_name=table_name )  as Description
+                        FROM ALL_TABLES at
+                        INNER JOIN user_tables t ON at.TABLE_NAME = t.table_name
+                        WHERE OWNER = '{schema}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
+                        and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
+                        and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
+                        ORDER BY name
+                        """;
+                })
+                .Select(x => new TableMetadata
+                {
+                    TableName = x.Name,
+                    Description = x.Description
+                });
+            }, cancellationToken);
+
+            return cancellationToken.IsCancellationRequested ? (IEnumerable<TableMetadata>)([]) : tables;
+        }
+        catch
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return [];
+            }
+
+            throw;
+        }
+    }
+
+    public async Task<IEnumerable<ColumnMetadata>> LoadColumnsAsync(TableMetadata metadata, CancellationToken cancellationToken = default)
+    {
+        var sqlBuilder = ((DbMaintenanceProvider)SugarClient.DbMaintenance).SqlBuilder;
+
+        try
+        {
+            using var reader = await SugarClient.Ado.GetDataReaderAsync(
+            $"select *  /* {Guid.NewGuid()} */ from {sqlBuilder.GetTranslationTableName(sqlBuilder.GetNoTranslationColumnName(metadata.TableName))} WHERE 1=2");
+            var schemaTable = reader.GetSchemaTable();
+
+            if (schemaTable is null)
+            {
+                return [];
+            }
+
+            var columnResult = await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
+                select          
+                     t.column_id as Id, 
+                     (select COMMENTS from user_col_comments where t.table_name=table_name and t.column_name=column_name) as Description,
+                     t.column_name as DbColumnName,
+                     t.data_type as DataType,     
+                     t.data_length as Length,        
+                     t.data_precision as Precision,  
+                     t.data_scale as Scale,     
+                     t.nullable as Nullable
+                from user_tab_columns t   
+                where t.table_name='{metadata.TableName}'
+                order by t.table_name, t.column_id
+                """, new { }, cancellationToken);
+
+            var primaryKeyResult = (await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
+                select distinct cu.COLUMN_name KEYNAME  from user_cons_columns cu, user_constraints au 
+                where cu.constraint_name = au.constraint_name
+                and au.constraint_type = 'P' and au.table_name = '{metadata.TableName}'
+                """, new { }, cancellationToken))
+                    .Cast<IDictionary<string, object>>();
+
+            var columns = new List<ColumnMetadata>();
+            foreach (var item in columnResult.Cast<IDictionary<string, object>>())
+            {
+                var columnMetadata = new ColumnMetadata()
+                {
+                    Table = metadata,
+                };
+
+                columnMetadata.ColumnName = item["DBCOLUMNNAME"].ToString()!;
+                columnMetadata.Description = item["DESCRIPTION"]?.ToString();
+                columnMetadata.IsNullable = item["NULLABLE"].ToString() is "Y";
+
+                columns.Add(columnMetadata);
+            }
+
+            foreach (DataRow row in schemaTable.Rows)
+            {
+                var columnName = row["ColumnName"].ToString();
+
+                var dataType = row["DataType"].ToString()!.Replace("System.", "").Trim();
+                var isPrimaryKey = primaryKeyResult.Any(x => columnName?.Equals(x["KEYNAME"].ToString(), StringComparison.OrdinalIgnoreCase) == true);
+
+                var columnMetadata = columns.FirstOrDefault(x => x.ColumnName.Equals(columnName, StringComparison.OrdinalIgnoreCase));
+
+                if (columnMetadata is not null)
+                {
+                    columnMetadata.IsPrimaryKey = isPrimaryKey;
+                    columnMetadata.DataType = DataTypeMapper.Map(dataType);
+                }
+            }
+
+            return columns;
+        }
+        catch (TaskCanceledException)
+        {
+            return [];
+        }
+        catch (OracleException oe)
+        {
+            // Oracle驱动中异步取消的异常没有用 “TaskCanceledException” 而是统一封装的 “OracleException” 类型，编号为1013
+            if (oe.Number == 1013)
+            {
+                return [];
+            }
+
+            throw;
+        }
+    }
+}

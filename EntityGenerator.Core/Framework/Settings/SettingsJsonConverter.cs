@@ -1,5 +1,6 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Connector.Oracle;
+using EntityGenerator.Core.Generator;
 using SqlSugar;
 using Wpf.Ui.Appearance;
 
@@ -76,6 +77,19 @@ internal class SettingsJsonConverter<T> : JsonConverter<T>
                         }
 
                         break;
+                    case nameof(settings.GenerateOptions):
+                        {                           
+                            using var doc = JsonDocument.ParseValue(ref reader);
+
+                            var generateOptions = JsonSerializer.Deserialize<GenerateOptions>(doc.RootElement.GetRawText());
+
+                            if (generateOptions is not null)
+                            {
+                                settings.GenerateOptions = generateOptions;
+                            }
+                        }
+
+                        break;
                 };
             }
         }
@@ -111,6 +125,9 @@ internal class SettingsJsonConverter<T> : JsonConverter<T>
         }
 
         writer.WriteEndArray();
+
+        writer.WritePropertyName(nameof(value.GenerateOptions));
+        JsonSerializer.Serialize(writer, value.GenerateOptions, options);
 
         writer.WriteEndObject();
     }
