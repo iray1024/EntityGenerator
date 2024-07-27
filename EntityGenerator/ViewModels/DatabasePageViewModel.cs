@@ -71,6 +71,8 @@ public partial class DatabasePageViewModel : ObservableObject
         }
     }
 
+    public event EventHandler<EventArgs>? SchemaLoaded;
+
     /// <summary>
     /// 切换连接时清除集合数据（因为查询元数据开启了缓存，这里就没必要缓存了，释放数据绑定的内存压力）
     /// </summary>
@@ -116,6 +118,8 @@ public partial class DatabasePageViewModel : ObservableObject
 
             Schemas.Clear();
             Schemas.AddRange(schemas.Select(x => new SchemaModel { Name = x }));
+
+            SchemaLoaded?.Invoke(this, EventArgs.Empty);
         }
         catch
         {
@@ -127,7 +131,7 @@ public partial class DatabasePageViewModel : ObservableObject
             throw;
         }
         finally
-        {
+        {            
             AppCore.Loaded();
         }
     }

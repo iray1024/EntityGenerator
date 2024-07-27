@@ -4,7 +4,6 @@ using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Settings;
 using EntityGenerator.Views.Pages;
-using SqlSugar;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Media;
@@ -44,6 +43,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         var commandBindings = AppCore.GetRequiredService<ICommandBinding>();
         var settingsService = AppCore.GetRequiredService<ISettingsService>();
+        var navMenuManager = AppCore.GetRequiredService<INavigationMenuManager>();
 
         var newConnectionMenuItem = new NavigationViewItem()
         {
@@ -58,42 +58,9 @@ public partial class MainWindowViewModel : ObservableObject
 
         foreach (var item in settingsService.Settings.Connections.OrderBy(x => x.Sort))
         {
-            var navViewItem = new NavigationViewItem(item.Database, typeof(DatabasePage))
-            {
-                TargetPageTag = $"_connection_{item.Id}",
-            };
-
-            var dbIcon = GetDbIcon(item.DbType);
-
-            if (dbIcon is not null)
-            {
-                navViewItem.Icon = new ImageIcon()
-                {
-                    Source = GetDbIcon(item.DbType),
-                    Width = 24,
-                    Height = 24
-                };
-
-                if (navViewItem.Icon is not null)
-                {
-                    navViewItem.Icon.Clip = _defaultClipSetting;
-                }
-            }
+            var navViewItem = navMenuManager.NewConnectionMenuItem(item);
 
             Connections.Add(navViewItem);
         }
-    }
-
-    private static ImageSource? GetDbIcon(DbType dbType)
-    {
-        return dbType switch
-        {
-            DbType.MySql => null,
-            DbType.SqlServer => null,
-            DbType.Sqlite => null,
-            DbType.Oracle => null,
-            DbType.PostgreSQL => null,
-            _ => null,
-        };
     }
 }

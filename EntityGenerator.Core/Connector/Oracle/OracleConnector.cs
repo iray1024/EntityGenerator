@@ -41,4 +41,31 @@ internal class OracleConnector : IConnector
 
         return new OracleMetadataLoader(db);
     }
+
+    public async Task<string?> TestAsync(IConnection connection, CancellationToken cancellationToken = default)
+    {
+        var loader = Connect(connection);
+
+        try
+        {
+            var result = await loader.SugarClient.Ado.SqlQueryAsync<dynamic>("""
+                SELECT BANNER AS DB_VERSION
+                FROM V$VERSION 
+                WHERE BANNER LIKE 'Oracle%'
+                """);
+
+            if (result.FirstOrDefault() is not null)
+            {
+                var dict = result.Cast<IDictionary<string, object>>();
+
+                return dict.First()["DB_VERSION"].ToString();
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }

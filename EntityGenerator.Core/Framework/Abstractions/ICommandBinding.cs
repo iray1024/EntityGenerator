@@ -4,7 +4,7 @@ namespace EntityGenerator.Core.Framework.Abstractions;
 
 public interface ICommandBinding
 {
-    IAsyncRelayCommand AddConnectionCommand { get; }
+    IRelayCommand AddConnectionCommand { get; }
 
-    IAsyncRelayCommand RemoveConnectionCommand { get; }
+    IRelayCommand<string> RemoveConnectionCommand { get; }
 }

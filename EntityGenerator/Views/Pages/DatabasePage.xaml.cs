@@ -19,7 +19,9 @@ public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
         DataContext = this;
 
         InitializeComponent();
-    }
+
+        ViewModel.SchemaLoaded += OnSchemaLoaded;
+    }    
 
     public DatabasePageViewModel ViewModel { get; set; }
 
@@ -76,8 +78,14 @@ public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
         ViewModel.TablesView.Refresh();
     }
 
+    private void OnSchemaLoaded(object? sender, EventArgs e)
+    {
+        root.Visibility = Visibility.Visible;
+    }
+
     void Wpf.Ui.Controls.INavigationAware.OnNavigatedTo()
     {
+        root.Visibility = Visibility.Hidden;
         AllCheckBox.IsChecked = false;
     }
 

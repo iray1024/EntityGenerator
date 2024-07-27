@@ -12,7 +12,7 @@ public static class AppCore
 
     public static IServiceProvider ServiceProvider { get; private set; } = default!;
     public static CancellationToken StoppingToken => _cancellationTokenSource.Token;
-    public static Assembly Assembly => Assembly.GetExecutingAssembly();
+    public static Assembly Assembly => Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
     public static Window MainWindow => Application.Current is not null
         ? Application.Current.MainWindow
         : null!;

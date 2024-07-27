@@ -13,6 +13,8 @@
                 <ui:ControlsDictionary />
                 <ResourceDictionary Source="pack://application:,,,/Themes/ListBox.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Themes/ListBoxItem.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Themes/Symbols.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/EntityGenerator.Core;component/Themes/Theme.xaml" />
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 

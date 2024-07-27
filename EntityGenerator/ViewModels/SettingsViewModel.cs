@@ -110,7 +110,7 @@ public sealed partial class SettingsViewModel : ObservableObject, INavigationAwa
         OnPropertyChanged(nameof(IsEmpty));
     }
 
-    public IAsyncRelayCommand AddConnectionCommand => _commandBinding.AddConnectionCommand;
+    public IRelayCommand AddConnectionCommand => _commandBinding.AddConnectionCommand;
 
-    public IAsyncRelayCommand RemoveConnectionCommand => _commandBinding.RemoveConnectionCommand;
+    public IRelayCommand RemoveConnectionCommand => _commandBinding.RemoveConnectionCommand;
 }

@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core;
+using EntityGenerator.Core.Connector;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Generator;
 using EntityGenerator.Services;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Wpf.Ui;
 using Wpf.Ui.Extensions;
@@ -40,6 +42,8 @@ public partial class App : Application
                     options.Usings = settings.Settings.GenerateOptions.Usings;
                     options.OutputPath = settings.Settings.GenerateOptions.OutputPath;
                 });
+
+            services.Register(SqlSugar.DbType.Oracle, (ImageSource)Current.Resources["Oracle"]);
 
             services.AddTransientFromNamespace("EntityGenerator.Views", AppCore.Assembly);
             services.AddTransientFromNamespace("EntityGenerator.ViewModels", AppCore.Assembly);

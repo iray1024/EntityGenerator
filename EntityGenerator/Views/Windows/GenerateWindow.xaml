@@ -30,7 +30,6 @@
         <ui:TitleBar
             x:Name="TitleBar"
             Title="生成配置"
-            Grid.Row="0"
             CloseWindowByDoubleClickOnIcon="False"
             ShowMaximize="False"
             ShowMinimize="False" />

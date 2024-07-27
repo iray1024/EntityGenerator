@@ -3,7 +3,7 @@
 /// <summary>
 /// 标识实例的方式
 /// </summary>
-internal enum OracleInstanceLocateMode
+public enum OracleInstanceLocateMode
 {
     /// <summary>
     /// 通过SID

@@ -6,6 +6,10 @@ using System.Data;
 
 namespace EntityGenerator.Core.Metadata.Oracle;
 
+/// <summary>
+/// <see cref="IMetadataLoader"/> 接口的Oracle实现
+/// </summary>
+/// <param name="sugarClient"></param>
 internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetadataLoader
 {
     public ISqlSugarClient SugarClient { get; } = sugarClient;

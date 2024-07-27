@@ -18,6 +18,7 @@
     Closing="OnClosing"
     ExtendsContentIntoTitleBar="True"
     Loaded="OnLoaded"
+    WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <Grid>
         <ui:TitleBar

@@ -8,7 +8,7 @@ namespace EntityGenerator.Core.Connector.Oracle;
 /// <summary>
 /// 连接输入模型
 /// </summary>
-internal class OracleConnection : IConnection
+public class OracleConnection : IConnection
 {
     /// <summary>
     /// 标识符
