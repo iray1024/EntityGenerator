@@ -58,20 +58,12 @@ public partial class ConnectionWindowViewModel : ObservableObject
             {
                 var connector = AppCore.GetRequiredKeyedService<IConnector>(connection.DbType);
 
+                string? result;
                 try
                 {
                     AppCore.Loading();
 
-                    var result = await Task.Run(() => connector.TestAsync(connection));
-
-                    var messageBox = new Wpf.Ui.Controls.MessageBox
-                    {
-                        Title = "新增连接",
-                        Content = !string.IsNullOrWhiteSpace(result) ? $"状态: 连接成功\n服务器: {result}" : "状态: 连接失败",
-                        CloseButtonText = "确定"
-                    };
-
-                    await messageBox.ShowDialogAsync(true);
+                    result = await Task.Run(() => connector.TestAsync(connection));
                 }
                 catch
                 {
@@ -81,6 +73,15 @@ public partial class ConnectionWindowViewModel : ObservableObject
                 {
                     AppCore.Loaded();
                 }
+
+                var messageBox = new Wpf.Ui.Controls.MessageBox
+                {
+                    Title = "新增连接",
+                    Content = !string.IsNullOrWhiteSpace(result) ? $"状态: 连接成功\n服务器: {result}" : "状态: 连接失败",
+                    CloseButtonText = "确定"
+                };
+
+                await messageBox.ShowDialogAsync(true);
             }
         }
     }

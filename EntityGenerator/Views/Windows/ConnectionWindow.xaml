@@ -52,7 +52,7 @@
         <Grid
             x:Name="ConnectorList"
             Grid.Row="1"
-            Width="{Binding ActualWidth, ElementName=root, Mode=OneWay}"
+            Width="{Binding ActualWidth, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ConnectionWindow}, Mode=OneWay}"
             Margin="48,0,48,0"
             Visibility="Visible">
             <ItemsControl
