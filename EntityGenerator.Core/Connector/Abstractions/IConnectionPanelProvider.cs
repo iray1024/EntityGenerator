@@ -8,8 +8,8 @@ namespace EntityGenerator.Core.Connector.Abstractions;
 public interface IConnectionPanelProvider
 {
     /// <summary>
-    /// 设置对应的数据库连接面板
+    /// 设置数据库连接配置面板在哪个 <see cref="ContentPresenter"/> 中展示
     /// </summary>
     /// <returns></returns>
-    void SetPresenter(ContentPresenter presenter);
+    void SetPresenter(ContentPresenter presenter, IConnection? connection);
 }

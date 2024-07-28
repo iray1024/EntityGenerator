@@ -6,6 +6,9 @@ using SqlSugar;
 
 namespace EntityGenerator.Core.Connector.Oracle;
 
+/// <summary>
+/// Oracle数据库的连接器实现
+/// </summary>
 [Inject<IConnector>(ServiceKey = DbType.Oracle)]
 internal class OracleConnector : IConnector
 {
@@ -13,6 +16,11 @@ internal class OracleConnector : IConnector
     private const string _oracleConnectionStringTemplate = "DATA SOURCE=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={HOST})(PORT={PORT})))(CONNECT_DATA=(SERVER=DEDICATED)({MODE})));PASSWORD={PASSWORD};USER ID={USERID};";
     #endregion
 
+    /// <summary>
+    /// 连接数据库并返回用于加载元数据的 <see cref="IMetadataLoader"/> 实例
+    /// </summary>
+    /// <param name="connection"></param>
+    /// <returns></returns>
     public IMetadataLoader Connect(IConnection connection)
     {
         if (connection is not OracleConnection oracleConnection)
@@ -42,6 +50,12 @@ internal class OracleConnector : IConnector
         return new OracleMetadataLoader(db);
     }
 
+    /// <summary>
+    /// 测试数据库连接，成功返回数据库服务器版本，失败返回null
+    /// </summary>
+    /// <param name="connection"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     public async Task<string?> TestAsync(IConnection connection, CancellationToken cancellationToken = default)
     {
         var loader = Connect(connection);

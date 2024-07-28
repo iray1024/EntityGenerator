@@ -2,6 +2,9 @@
 
 namespace EntityGenerator.Core.Framework.Abstractions;
 
+/// <summary>
+/// Loader提供器
+/// </summary>
 public interface ILoaderProvider
 {
     Control Loader { get; }

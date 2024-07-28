@@ -1,4 +1,5 @@
-﻿using SqlSugar;
+﻿using EntityGenerator.Core.Connector.Abstractions;
+using SqlSugar;
 using System.Windows.Media;
 
 namespace EntityGenerator.Core.Models;
@@ -13,4 +14,6 @@ public class ConnectorModel
     public ImageSource? Logo { get; set; }
 
     public DbType DbType { get; set; }
+
+    public IConnection? Connection { get; set; }
 }

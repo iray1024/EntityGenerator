@@ -7,6 +7,11 @@ namespace Microsoft.Extensions.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {
+    /// <summary>
+    /// 自动注入
+    /// </summary>
+    /// <param name="services"></param>
+    /// <returns></returns>
     public static IServiceCollection AddFrameworkCore(this IServiceCollection services)
     {
         var projectPath = AppContext.BaseDirectory;
@@ -44,6 +49,13 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>
+    /// 没有用 <see cref="InjectAttribute"/> 或 <see cref="InjectAttribute{T}"/> 特性标注的View和ViewModel默认采用瞬态生命周期注入
+    /// </summary>
+    /// <param name="services"></param>
+    /// <param name="namespaceName"></param>
+    /// <param name="assemblies"></param>
+    /// <returns></returns>
     public static IServiceCollection AddTransientFromNamespace(
         this IServiceCollection services,
         string namespaceName,

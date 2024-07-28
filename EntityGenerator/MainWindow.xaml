@@ -29,6 +29,7 @@
 
         <ContentPresenter
             x:Name="Loader"
+            Grid.Row="0"
             HorizontalAlignment="Right"
             Panel.ZIndex="9999999" />
 

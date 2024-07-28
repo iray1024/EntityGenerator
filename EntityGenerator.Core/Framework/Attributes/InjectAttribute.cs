@@ -2,6 +2,10 @@
 
 namespace EntityGenerator.Core.Framework.Attributes;
 
+/// <summary>
+/// 自动注入泛型特性类
+/// </summary>
+/// <typeparam name="T"></typeparam>
 [AttributeUsage(AttributeTargets.Class)]
 public class InjectAttribute<T> : InjectAttribute
     where T : class
@@ -9,6 +13,10 @@ public class InjectAttribute<T> : InjectAttribute
 
 }
 
+/// <summary>
+/// 自动注入特性类
+/// </summary>
+/// <typeparam name="T"></typeparam>
 [AttributeUsage(AttributeTargets.Class)]
 public class InjectAttribute : Attribute
 {

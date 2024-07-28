@@ -19,6 +19,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <converters:ListNotEmptyConverter x:Key="ListNotEmptyConverter" />
+            <converters:VisibilityConverter x:Key="VisibilityConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

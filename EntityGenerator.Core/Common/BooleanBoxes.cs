@@ -1,5 +1,8 @@
 ﻿namespace EntityGenerator.Core.Common;
 
+/// <summary>
+/// 布尔类型装箱类，编译时装箱避免运行时数据绑定过程中频繁装箱
+/// </summary>
 internal static class BooleanBoxes
 {
     internal static readonly object TrueBox = true;

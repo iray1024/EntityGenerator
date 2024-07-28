@@ -8,6 +8,9 @@ using Wpf.Ui.Controls;
 
 namespace EntityGenerator.Impl;
 
+/// <summary>
+/// Navigation View的菜单管理器
+/// </summary>
 [Inject<INavigationMenuManager>]
 internal class NavigationMenuManager : INavigationMenuManager
 {
@@ -22,6 +25,11 @@ internal class NavigationMenuManager : INavigationMenuManager
         _commandBinding = commandBinding;
     }
 
+    /// <summary>
+    /// 生成一个连接对象的菜单项
+    /// </summary>
+    /// <param name="connection"></param>
+    /// <returns></returns>
     public NavigationViewItem NewConnectionMenuItem(IConnection connection)
     {
         var navViewItem = new NavigationViewItem(connection.Database, typeof(DatabasePage))
@@ -35,6 +43,12 @@ internal class NavigationMenuManager : INavigationMenuManager
         };
 
         navViewItem.ContextMenu = new ContextMenu();
+        navViewItem.ContextMenu.Items.Add(new Wpf.Ui.Controls.MenuItem
+        {
+            Header = "编辑连接",
+            Command = _commandBinding.EditConnectionCommand,
+            CommandParameter = connection.Id
+        });
         navViewItem.ContextMenu.Items.Add(new Wpf.Ui.Controls.MenuItem
         {
             Header = "删除连接",

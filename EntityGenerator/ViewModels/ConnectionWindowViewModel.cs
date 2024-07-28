@@ -35,6 +35,8 @@ public partial class ConnectionWindowViewModel : ObservableObject
         _connectors = ConnectorRegister.GetRegistedDatabaseProvider();
     }
 
+    public bool EditStatus { get; set; } = false;
+
     public event EventHandler<EventArgs>? PreviousStepTriggered;
     public event EventHandler<EventArgs>? SavedConnection;
 
@@ -42,7 +44,7 @@ public partial class ConnectionWindowViewModel : ObservableObject
     {
         var connectionPanelProvider = AppCore.GetRequiredKeyedService<IConnectionPanelProvider>(model.DbType);
 
-        connectionPanelProvider.SetPresenter(presenter);
+        connectionPanelProvider.SetPresenter(presenter, model.Connection);
     }
 
     [RelayCommand]
@@ -98,16 +100,23 @@ public partial class ConnectionWindowViewModel : ObservableObject
 
             if (CheckArgument(connection))
             {
-                var menuManager = AppCore.GetRequiredService<INavigationMenuManager>();
+                if (!EditStatus)
+                {
+                    var menuManager = AppCore.GetRequiredService<INavigationMenuManager>();
 
-                _settingsService.Settings.Connections.Add(connection);
-                _settingsService.Save();
+                    _settingsService.Settings.Connections.Add(connection);
+                    _settingsService.Save();
 
-                var menuItem = menuManager.NewConnectionMenuItem(connection);
+                    var menuItem = menuManager.NewConnectionMenuItem(connection);
 
-                var nav = AppCore.GetRequiredService<INavigationService>().GetNavigationControl();
+                    var nav = AppCore.GetRequiredService<INavigationService>().GetNavigationControl();
 
-                nav.MenuItems.Add(menuItem);
+                    nav.MenuItems.Add(menuItem);
+                }
+                else
+                {
+                    _settingsService.Save();
+                }
 
                 SavedConnection?.Invoke(this, EventArgs.Empty);
             }
