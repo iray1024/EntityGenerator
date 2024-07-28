@@ -55,5 +55,20 @@ internal sealed class OracleGenerator : GeneratorBase, IEntityGenerator
 
             idx++;
         }
+
+        /*
+         var engine = new RazorLightEngineBuilder()
+            .UseEmbeddedResourcesProject(typeof(TableMetadata))
+            .EnableDebugMode()
+            .UseFileSystemProject(AppContext.BaseDirectory)
+            .SetOperatingAssembly(typeof(TableMetadata).Assembly)
+            .UseMemoryCachingProvider()
+            .DisableEncoding()
+            .Build();
+
+        var result = await engine.CompileRenderStringAsync("EntityTemplate", templateContent, model);
+
+        result = result.Replace("<br />", string.Empty);
+         */
     }
 }

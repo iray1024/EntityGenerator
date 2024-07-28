@@ -1,0 +1,59 @@
+@model RazorDemo.GenerateMetadata
+@using Humanizer;
+using SqlSugar;
+@foreach (var _using in Model.Usings)
+{
+    <text>using @_using;</text><br />
+}
+
+namespace @Model.Namespace;
+
+@if (!string.IsNullOrEmpty(@Model.TableMetadata.Description))
+{
+    <text>/// <summary></text><br />
+    <text>/// @Model.TableMetadata.Description</text><br />
+    <text>/// <summary></text><br />
+}
+[SugarTable("@Model.TableMetadata.TableName")]
+public partial class @Model.TableMetadata.TableName @if (!string.IsNullOrEmpty(@Model.BaseClass) || @Model.Interfaces.Length > 0)
+{ 
+    <text>: </text> 
+} 
+@if (!string.IsNullOrEmpty(@Model.BaseClass))
+{
+    <text>@Model.BaseClass</text> 
+    @if (@Model.Interfaces.Length > 0)
+    {
+        <text>, </text> 
+    }
+}
+@{
+    <text>@string.Join(", ", @Model.Interfaces)</text>
+}
+<br />
+{
+    @{ var index = 0; }
+    @foreach (var column in Model.TableMetadata.Columns)
+    {
+        @if (!string.IsNullOrEmpty(@column.Description))
+        {
+            <text>    /// <summary></text><br />
+            <text>    /// @column.Description</text><br />
+            <text>    /// <summary></text><br />
+        }
+        <text>    [SugarColumn(ColumnName = </text><text>"</text> @column.ColumnName.ToUpper() <text>"</text>
+        @if (column.IsPrimaryKey) {<text>, IsPrimaryKey = true</text>} 
+        @if (column.IsIdentity) {<text>, IsIdentity = true</text>} 
+        @if (column.IsJson) {<text>, IsJson = true</text>}
+        @if (column.IsPrimaryKey) {<text>, OracleSequenceName = "SEQ_@column.Table.TableName"</text>} 
+        <text>)]</text><br />
+        <text>    public </text> @column.DataType @if (@column.IsNullable) { <text>?</text> } <text> </text> @column.ColumnName <text> { get; set; }</text><br />
+        {
+            @if (index != Model.TableMetadata.Columns.Length - 1)
+            {
+                <br />
+            }
+        }
+        { index++; }
+    }
+}
