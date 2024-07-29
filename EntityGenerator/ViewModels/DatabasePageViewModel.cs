@@ -4,10 +4,12 @@ using EntityGenerator.Core;
 using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Core.Framework.Utils;
+using EntityGenerator.Core.Generator;
 using EntityGenerator.Core.Generator.Abstractions;
 using EntityGenerator.Core.Metadata;
 using EntityGenerator.Core.Models;
 using EntityGenerator.Views.Windows;
+using Microsoft.Extensions.Options;
 using SqlSugar;
 using System.ComponentModel;
 using System.Data;
@@ -131,7 +133,7 @@ public partial class DatabasePageViewModel : ObservableObject
             throw;
         }
         finally
-        {            
+        {
             AppCore.Loaded();
         }
     }
@@ -276,18 +278,35 @@ public partial class DatabasePageViewModel : ObservableObject
 
                 Application.Current.Dispatcher.Invoke(() => dialog.Content = "导出中...");
 
+                var generateOptions = AppCore.GetRequiredService<IOptions<GenerateOptions>>().Value;
                 var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(DbType.Oracle);
 
+                foreach (var @using in generateOptions.Usings)
+                {
+                    generator = generator.UsingNamespace(@using);
+                }
+
                 await generator
-                    .UsingNamespace("System.Linq")
                     .Generate(tables.Select(x => x.Metadata), x =>
                     {
-                        x.Interfaces.Add("IEntity");
-                        x.Interfaces.Add("ILogable");
+                        foreach (var @interface in generateOptions.Interfaces)
+                        {
+                            x.Interfaces.Add(@interface);
+                        }
 
-                        x.SetNamespace("PK.SSO.SqlSugar.Entity")
-                            .SetBaseClass("EntityBase");
+                        x.SetNamespace(generateOptions.Namespace);
 
+                        if (!string.IsNullOrWhiteSpace(generateOptions.Suffix))
+                        {
+                            x.SetEntitySuffix(generateOptions.Suffix);
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(generateOptions.BaseClass))
+                        {
+                            x.SetBaseClass(generateOptions.BaseClass);
+                        }
+
+                        x.SetOutputPath(generateOptions.OutputPath);
                     });
             }, cts.Token);
 

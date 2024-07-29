@@ -1,4 +1,4 @@
-@model RazorDemo.GenerateMetadata
+@model EntityGenerator.Core.Generator.GenerationContext
 @using Humanizer;
 using SqlSugar;
 @foreach (var _using in Model.Usings)
@@ -15,27 +15,27 @@ namespace @Model.Namespace;
     <text>/// <summary></text><br />
 }
 [SugarTable("@Model.TableMetadata.TableName")]
-public partial class @Model.TableMetadata.TableName @if (!string.IsNullOrEmpty(@Model.BaseClass) || @Model.Interfaces.Length > 0)
+public partial class @Model.TableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty) @if (!string.IsNullOrWhiteSpace(Model.Suffix)) { @Model.Suffix } @if (!string.IsNullOrWhiteSpace(Model.BaseClass) || Model.Interfaces.Count > 0)
 { 
     <text>: </text> 
 } 
-@if (!string.IsNullOrEmpty(@Model.BaseClass))
+@if (!string.IsNullOrWhiteSpace(Model.BaseClass))
 {
     <text>@Model.BaseClass</text> 
-    @if (@Model.Interfaces.Length > 0)
+    @if (Model.Interfaces.Count > 0)
     {
         <text>, </text> 
     }
 }
 @{
-    <text>@string.Join(", ", @Model.Interfaces)</text>
+    <text>@string.Join(", ", Model.Interfaces)</text>
 }
 <br />
 {
     @{ var index = 0; }
     @foreach (var column in Model.TableMetadata.Columns)
     {
-        @if (!string.IsNullOrEmpty(@column.Description))
+        @if (!string.IsNullOrWhiteSpace(@column.Description))
         {
             <text>    /// <summary></text><br />
             <text>    /// @column.Description</text><br />
@@ -47,7 +47,7 @@ public partial class @Model.TableMetadata.TableName @if (!string.IsNullOrEmpty(@
         @if (column.IsJson) {<text>, IsJson = true</text>}
         @if (column.IsPrimaryKey) {<text>, OracleSequenceName = "SEQ_@column.Table.TableName"</text>} 
         <text>)]</text><br />
-        <text>    public </text> @column.DataType @if (@column.IsNullable) { <text>?</text> } <text> </text> @column.ColumnName <text> { get; set; }</text><br />
+        <text>    public </text> @column.DataType @if (@column.IsNullable) { <text>?</text> } <text> </text> @column.ColumnName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty) <text> { get; set; }</text><br />
         {
             @if (index != Model.TableMetadata.Columns.Length - 1)
             {

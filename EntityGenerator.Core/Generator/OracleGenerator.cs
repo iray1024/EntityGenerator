@@ -58,15 +58,12 @@ internal sealed class OracleGenerator : GeneratorBase, IEntityGenerator
 
         /*
          var engine = new RazorLightEngineBuilder()
-            .UseEmbeddedResourcesProject(typeof(TableMetadata))
-            .EnableDebugMode()
-            .UseFileSystemProject(AppContext.BaseDirectory)
-            .SetOperatingAssembly(typeof(TableMetadata).Assembly)
+            .UseEmbeddedResourcesProject(typeof(TableMetadata))            
             .UseMemoryCachingProvider()
             .DisableEncoding()
             .Build();
 
-        var result = await engine.CompileRenderStringAsync("EntityTemplate", templateContent, model);
+        var result = await engine.CompileRenderStringAsync("OracleEntityTemplate", templateContent, model);
 
         result = result.Replace("<br />", string.Empty);
          */

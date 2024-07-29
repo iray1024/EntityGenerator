@@ -8,7 +8,7 @@ public class GenerateOptions
     /// <summary>
     /// 实体命名空间
     /// </summary>
-    public string? Namespace { get; set; }
+    public string Namespace { get; set; } = string.Empty;
 
     /// <summary>
     /// 实体后缀名

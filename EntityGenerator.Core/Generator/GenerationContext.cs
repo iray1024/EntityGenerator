@@ -1,6 +1,11 @@
-﻿namespace EntityGenerator.Core.Generator.Metadata;
+﻿using EntityGenerator.Core.Generator.Metadata;
 
-public class GenerateMetadata
+namespace EntityGenerator.Core.Generator;
+
+/// <summary>
+/// 生成上下文
+/// </summary>
+public class GenerationContext
 {
     /// <summary>
     /// 实体命名空间
@@ -27,5 +32,8 @@ public class GenerateMetadata
     /// </summary>
     public ICollection<string> Usings { get; set; } = [];
 
+    /// <summary>
+    /// 表元数据
+    /// </summary>
     public TableMetadata TableMetadata { get; set; } = null!;
 }

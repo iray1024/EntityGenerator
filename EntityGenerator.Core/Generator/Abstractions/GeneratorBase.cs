@@ -110,12 +110,18 @@ internal abstract class GeneratorBase : IEntityGenerator
 
     private async Task Output(StringBuilder sb, TableMetadata tableMetadata)
     {
-        if (!Directory.Exists(_rootPath))
+        var outputPath = _rootPath;
+        if (!string.IsNullOrWhiteSpace(_configuration.OutputPath))
         {
-            Directory.CreateDirectory(_rootPath);
+            outputPath = _configuration.OutputPath;
         }
 
-        using var fileStream = new FileStream(Path.Combine(_rootPath, $"{tableMetadata.TableName}.cs"), FileMode.Create, FileAccess.Write);
+        if (!Directory.Exists(outputPath))
+        {
+            Directory.CreateDirectory(outputPath);
+        }
+
+        using var fileStream = new FileStream(Path.Combine(outputPath, $"{tableMetadata.TableName}.cs"), FileMode.Create, FileAccess.Write);
 
         using var writer = new StreamWriter(fileStream);
 

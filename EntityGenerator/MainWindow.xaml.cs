@@ -1,13 +1,11 @@
 ﻿using EntityGenerator.Core;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
-using EntityGenerator.Core.Framework.Impl;
 using EntityGenerator.Settings;
 using EntityGenerator.ViewModels;
 using EntityGenerator.Views.Pages;
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Wpf.Ui;
@@ -50,8 +48,6 @@ public partial class MainWindow : IWindow
     }
 
     public MainWindowViewModel ViewModel { get; set; } = null!;
-
-    public event EventHandler? WindowFocusReback;
 
     private void OnNavigating(NavigationView sender, NavigatingCancelEventArgs args)
     {

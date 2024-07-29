@@ -21,10 +21,10 @@ public partial class ConnectionWindowViewModel : ObservableObject
 
     #region 处理响应式布局的属性
     [ObservableProperty]
-    private double _logoMaxWidth = 128;
+    private double _logoMaxWidth = 100;
 
     [ObservableProperty]
-    private RectangleGeometry _logoRectClip = new(new(0, 0, 128, 128), 6, 6);
+    private RectangleGeometry _logoRectClip = new(new(0, 0, 100, 100), 6, 6);
     #endregion
 
     public ConnectionWindowViewModel(

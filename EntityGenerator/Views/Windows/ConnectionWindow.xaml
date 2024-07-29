@@ -8,7 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="数据库连接"
-    Width="800"
+    Width="820"
     Height="590"
     d:DataContext="{d:DesignInstance local:ConnectionWindow,
                                      IsDesignTimeCreatable=False}"
@@ -65,7 +65,7 @@
                             Width="{Binding ActualWidth, ElementName=root}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
-                            Columns="4"
+                            Columns="3"
                             IsItemsHost="True" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
@@ -74,6 +74,7 @@
                         <Border
                             x:Name="PART_Border"
                             Width="{Binding ViewModel.LogoMaxWidth, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ConnectionWindow}}"
+                            Margin="0,0,6,6"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top">
                             <Grid>
