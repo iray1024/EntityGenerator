@@ -279,7 +279,7 @@ public partial class DatabasePageViewModel : ObservableObject
                 Application.Current.Dispatcher.Invoke(() => dialog.Content = "导出中...");
 
                 var generateOptions = AppCore.GetRequiredService<IOptions<GenerateOptions>>().Value;
-                var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(DbType.Oracle);
+                var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(Connection.DbType);
 
                 foreach (var @using in generateOptions.Usings)
                 {
