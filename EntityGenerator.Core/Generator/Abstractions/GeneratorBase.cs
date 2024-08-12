@@ -1,4 +1,5 @@
-﻿using RazorLight;
+﻿using Humanizer;
+using RazorLight;
 using System.IO;
 using System.Reflection;
 
@@ -60,7 +61,8 @@ internal abstract class GeneratorBase : IEntityGenerator
             Directory.CreateDirectory(outputPath);
         }
 
-        using var fileStream = new FileStream(Path.Combine(outputPath, $"{generationContext.TableMetadata.TableName}.cs"), FileMode.Create, FileAccess.Write);
+        using var fileStream = new FileStream(
+            Path.Combine(outputPath, $"{generationContext.TableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty)}{generationContext.Suffix}.cs"), FileMode.Create, FileAccess.Write);
         using var writer = new StreamWriter(fileStream, Encoding.UTF8);
 
         await writer.WriteAsync(templateContent.AsMemory(), AppCore.StoppingToken);

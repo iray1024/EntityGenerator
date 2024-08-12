@@ -61,9 +61,4 @@ public sealed class GenerationContext
 
         return context;
     }
-
-    public string Raw(string content)
-    {
-        return content;
-    }
 }
