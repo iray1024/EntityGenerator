@@ -1,10 +1,8 @@
-﻿using EntityGenerator.Core.Generator.Metadata;
-
-namespace EntityGenerator.Core.Generator.Abstractions;
+﻿namespace EntityGenerator.Core.Generator.Abstractions;
 
 public interface IEntityGenerator
-{
-    IEntityGenerator UsingNamespace(string @namespace);
+{    
+    string TemplateKey { get; }
 
-    Task Generate(IEnumerable<TableMetadata> tableMetadatas, Action<EntityGeneratorConfigurationBuilder> builder);
+    Task GenerateAsync(GenerationContext generationContext, CancellationToken cancellationToken = default);
 }

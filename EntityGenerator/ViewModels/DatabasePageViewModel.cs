@@ -281,33 +281,12 @@ public partial class DatabasePageViewModel : ObservableObject
                 var generateOptions = AppCore.GetRequiredService<IOptions<GenerateOptions>>().Value;
                 var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(Connection.DbType);
 
-                foreach (var @using in generateOptions.Usings)
+                var generateContexts = tables.Select(x => GenerationContext.FromOptions(generateOptions, x.Metadata));
+
+                foreach (var context in generateContexts)
                 {
-                    generator = generator.UsingNamespace(@using);
+                    await generator.GenerateAsync(context, cts.Token);
                 }
-
-                await generator
-                    .Generate(tables.Select(x => x.Metadata), x =>
-                    {
-                        foreach (var @interface in generateOptions.Interfaces)
-                        {
-                            x.Interfaces.Add(@interface);
-                        }
-
-                        x.SetNamespace(generateOptions.Namespace);
-
-                        if (!string.IsNullOrWhiteSpace(generateOptions.Suffix))
-                        {
-                            x.SetEntitySuffix(generateOptions.Suffix);
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(generateOptions.BaseClass))
-                        {
-                            x.SetBaseClass(generateOptions.BaseClass);
-                        }
-
-                        x.SetOutputPath(generateOptions.OutputPath);
-                    });
             }, cts.Token);
 
             Application.Current.Dispatcher.Invoke(() =>

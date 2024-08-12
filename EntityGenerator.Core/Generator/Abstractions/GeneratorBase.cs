@@ -1,119 +1,58 @@
-﻿using EntityGenerator.Core.Generator.Metadata;
-using Humanizer;
+﻿using RazorLight;
 using System.IO;
+using System.Reflection;
 
 namespace EntityGenerator.Core.Generator.Abstractions;
 
 internal abstract class GeneratorBase : IEntityGenerator
 {
     private static readonly string _rootPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "entities");
-    protected virtual StringBuilder Builder { get; } = new();
+    protected readonly IRazorLightEngine RazorEngine;
+    private static Encoding _encoding;
 
-    /// <summary>
-    /// using的命名空间列表
-    /// </summary>
-    protected ICollection<string> _namespaces = ["SqlSugar"];
-    private EntityGeneratorConfiguration _configuration = default!;
-
-    public virtual void GenerateNamespace()
+    static GeneratorBase()
     {
-        // 添加using的命名空间列表
-        foreach (var @namespace in _namespaces)
-        {
-            Builder.AppendLine($"using {@namespace};");
-        }
-
-        Builder.AppendLine();
-
-        // 添加实体的命名空间
-        Builder.AppendLine($"namespace {_configuration.Namespace};");
-        Builder.AppendLine();
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        _encoding = Encoding.GetEncoding("GB2312");
     }
 
-    public virtual void GenerateStartClass(TableMetadata tableMetadata)
+    protected GeneratorBase(Assembly templateResourceAssembly)
     {
-        if (!string.IsNullOrWhiteSpace(tableMetadata.Description))
-        {
-            Builder.AppendLine("/// <summary>");
-            Builder.AppendLine($"/// {tableMetadata.Description}");
-            Builder.AppendLine("/// <summary>");
-        }
-
-        Builder.AppendLine($"[SugarTable(\"{tableMetadata.TableName}\")]");
-        Builder.Append($"public partial class {tableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty)}{_configuration.EntitySuffix}");
-
-        if (!string.IsNullOrWhiteSpace(_configuration.BaseClass))
-        {
-            Builder.Append($": {_configuration.BaseClass}");
-        }
-
-        if (_configuration.Interfaces.Count > 0)
-        {
-            if (_configuration.BaseClass is null)
-            {
-                Builder.Append(": ");
-            }
-            else
-            {
-                Builder.Append(", ");
-            }
-
-            Builder.Append(string.Join(", ", _configuration.Interfaces));
-        }
-
-        Builder.AppendLine();
-        Builder.AppendLine("{");
+        RazorEngine = new RazorLightEngineBuilder()
+           .UseEmbeddedResourcesProject(templateResourceAssembly, "EntityGenerator.Core")
+           .UseMemoryCachingProvider()
+           .DisableEncoding()
+           .Build();
     }
 
-    public virtual void GenerateEndClass(TableMetadata tableMetadata)
+    public abstract string TemplateKey { get; }
+
+    public virtual async Task GenerateAsync(GenerationContext generationContext, CancellationToken cancellationToken = default)
     {
-        Builder.Append('}');
-    }
+        ITemplatePage? template = null;
+        var lookupResult = RazorEngine.Handler.Cache.RetrieveTemplate(TemplateKey);
 
-    public abstract void GenerateProperty(ColumnMetadata[] columnMetadatas);
-
-    public virtual async Task Generate(IEnumerable<TableMetadata> tableMetadatas, Action<EntityGeneratorConfigurationBuilder> builder)
-    {
-        var configurationBuilder = new EntityGeneratorConfigurationBuilder();
-
-        builder(configurationBuilder);
-
-        _configuration = configurationBuilder.Build();
-
-        foreach (var tableMetadata in tableMetadatas)
+        if (lookupResult.Success)
         {
-            GenerateNamespace();
-
-            GenerateStartClass(tableMetadata);
-
-            GenerateProperty(tableMetadata.Columns);
-
-            GenerateEndClass(tableMetadata);
-
-            await Output(Builder, tableMetadata);
-
-            Builder.Clear();
+            template = lookupResult.Template.TemplatePageFactory();
+            template.DisableEncoding = true;
         }
+
+        template ??= await RazorEngine.CompileTemplateAsync(TemplateKey);
+
+        var result = await RazorEngine.RenderTemplateAsync(template, generationContext);
+
+        result = result.Replace("<br />", string.Empty);
+
+        await OutputAsync(generationContext, result);
     }
 
-    /// <summary>
-    /// 添加需要using的命名空间列表
-    /// </summary>
-    /// <param name="namespace"></param>
-    /// <returns></returns>
-    IEntityGenerator IEntityGenerator.UsingNamespace(string @namespace)
-    {
-        _namespaces.Add(@namespace);
-
-        return this;
-    }
-
-    private async Task Output(StringBuilder sb, TableMetadata tableMetadata)
+    private static async Task OutputAsync(GenerationContext generationContext, string templateContent)
     {
         var outputPath = _rootPath;
-        if (!string.IsNullOrWhiteSpace(_configuration.OutputPath))
+        if (!string.IsNullOrWhiteSpace(generationContext.OutputPath))
         {
-            outputPath = _configuration.OutputPath;
+            outputPath = generationContext.OutputPath;
         }
 
         if (!Directory.Exists(outputPath))
@@ -121,10 +60,9 @@ internal abstract class GeneratorBase : IEntityGenerator
             Directory.CreateDirectory(outputPath);
         }
 
-        using var fileStream = new FileStream(Path.Combine(outputPath, $"{tableMetadata.TableName}.cs"), FileMode.Create, FileAccess.Write);
+        using var fileStream = new FileStream(Path.Combine(outputPath, $"{generationContext.TableMetadata.TableName}.cs"), FileMode.Create, FileAccess.Write);
+        using var writer = new StreamWriter(fileStream, Encoding.UTF8);
 
-        using var writer = new StreamWriter(fileStream);
-
-        await writer.WriteAsync(sb, AppCore.StoppingToken);
+        await writer.WriteAsync(templateContent.AsMemory(), AppCore.StoppingToken);
     }
 }

@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>	
 		<Product>EntityGenerator</Product>
 		<AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+		<PreserveCompilationContext>true</PreserveCompilationContext>
   </PropertyGroup>
 
 </Project>

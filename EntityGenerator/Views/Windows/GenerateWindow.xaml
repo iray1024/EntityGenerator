@@ -54,7 +54,7 @@
                         x:Name="NamespaceTextBox"
                         Width="300"
                         MinWidth="300"
-                        Margin="0,22,0,22"
+                        Margin="1,22,0,22"
                         HorizontalAlignment="Left"
                         PlaceholderText="实体的命名空间">
                         <ui:TextBox.Text>
@@ -95,7 +95,7 @@
                         MinWidth="300"
                         Margin="0,22,0,22"
                         HorizontalAlignment="Left"
-                        PlaceholderText="实体的基类"
+                        PlaceholderText="实体的基类（非必填）"
                         Text="{Binding ViewModel.BaseClass}" />
                 </Grid>
 

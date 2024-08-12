@@ -22,26 +22,32 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" SharedSizeGroup="LeftColumn" />
+                <ColumnDefinition Width="2*" SharedSizeGroup="RightColumn" />
+            </Grid.ColumnDefinitions>
             <ui:TextBox
                 x:Name="FilterBox"
+                Grid.Column="1"
                 Height="36"
                 MinWidth="120"
+                Margin="16,0,0,0"
                 HorizontalAlignment="Left"
                 IsEnabled="{Binding ViewModel.Tables.Count, Converter={StaticResource ListNotEmptyConverter}}"
                 PlaceholderText="输入表名过滤"
                 TextChanged="OnFilterTextChanged" />
             <ui:Button
+                Grid.Column="1"
                 HorizontalAlignment="Right"
                 Click="OnGenerateButtonClick"
                 Content="生成"
                 IsEnabled="{Binding ViewModel.CanGenerate}" />
-
         </Grid>
 
         <Grid Grid.Row="1" Margin="0,6,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" SharedSizeGroup="LeftColumn" />
+                <ColumnDefinition Width="2*" SharedSizeGroup="RightColumn" />
             </Grid.ColumnDefinitions>
             <Grid
                 Grid.Column="0"

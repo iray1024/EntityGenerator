@@ -21,7 +21,8 @@ public partial class GenerateWindow : FluentWindow
 
     private async void OnEnsureGenerate(object sender, RoutedEventArgs e)
     {
-        if (Validation.GetHasError(NamespaceTextBox))
+        if (Validation.GetHasError(NamespaceTextBox) ||
+            string.IsNullOrWhiteSpace(NamespaceTextBox.Text))
         {
             var messageBox = new Wpf.Ui.Controls.MessageBox
             {
@@ -45,7 +46,7 @@ public class NotEmptyValidationRule : ValidationRule
 {
     public override ValidationResult Validate(object value, CultureInfo cultureInfo)
     {
-        return string.IsNullOrWhiteSpace((value ?? string.Empty).ToString())
+        return string.IsNullOrWhiteSpace(value.ToString())
             ? new ValidationResult(false, "字段不能为空")
             : ValidationResult.ValidResult;
     }

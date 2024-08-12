@@ -47,29 +47,41 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
 
         try
         {
-            var tables = await Task.Run(() =>
-            {
-                return SugarClient.DbMaintenance.GetTableInfoList((x, y) =>
+            var tables = SugarClient.DbMaintenance.GetTableInfoList((x, y) =>
                 {
                     return $"""
-                        SELECT 
-                            at.OWNER, 
-                            at.TABLE_NAME name, 
-                            (select COMMENTS from user_tab_comments where t.table_name=table_name )  as Description
-                        FROM ALL_TABLES at
-                        INNER JOIN user_tables t ON at.TABLE_NAME = t.table_name
-                        WHERE OWNER = '{schema}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
-                        and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
-                        and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
-                        ORDER BY name
-                        """;
+                            SELECT 
+                                at.OWNER, 
+                                at.TABLE_NAME name, 
+                                (select COMMENTS from user_tab_comments where t.table_name=table_name )  as Description
+                            FROM ALL_TABLES at
+                            INNER JOIN user_tables t ON at.TABLE_NAME = t.table_name
+                            WHERE OWNER = '{schema}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
+                            and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
+                            and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
+                            ORDER BY name
+                            """;
                 })
                 .Select(x => new TableMetadata
                 {
                     TableName = x.Name,
+                    Schema = schema,
                     Description = x.Description
                 });
-            }, cancellationToken);
+
+            IEnumerable<string?> sequences;
+            if (!SugarClient.DataCache.Servie.ContainsKey<IEnumerable<string?>>(schema))
+            {
+                sequences = (await SugarClient.Ado
+                    .SqlQueryAsync<dynamic>($"SELECT SEQUENCE_NAME FROM all_sequences WHERE SEQUENCE_OWNER = '{schema}'", new { }, cancellationToken))
+                    .Cast<IDictionary<string, object>>()
+                    .Select(x => x["SEQUENCE_NAME"]!.ToString());
+
+                if (sequences.Any())
+                {
+                    SugarClient.DataCache.Servie.Add(schema, sequences, 500);
+                }
+            }
 
             return cancellationToken.IsCancellationRequested ? (IEnumerable<TableMetadata>)([]) : tables;
         }
@@ -100,7 +112,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
             }
 
             var columnResult = await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
-                select          
+                select
                      t.column_id as Id, 
                      (select COMMENTS from user_col_comments where t.table_name=table_name and t.column_name=column_name) as Description,
                      t.column_name as DbColumnName,
@@ -120,6 +132,12 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 and au.constraint_type = 'P' and au.table_name = '{metadata.TableName}'
                 """, new { }, cancellationToken))
                     .Cast<IDictionary<string, object>>();
+
+            IEnumerable<string?>? sequences = null;
+            if (SugarClient.DataCache.GetAllKey().Contains(metadata.Schema))
+            {
+                sequences = SugarClient.DataCache.Get<IEnumerable<string?>>(metadata.Schema);
+            }
 
             var columns = new List<ColumnMetadata>();
             foreach (var item in columnResult.Cast<IDictionary<string, object>>())
@@ -144,11 +162,20 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 var isPrimaryKey = primaryKeyResult.Any(x => columnName?.Equals(x["KEYNAME"].ToString(), StringComparison.OrdinalIgnoreCase) == true);
 
                 var columnMetadata = columns.FirstOrDefault(x => x.ColumnName.Equals(columnName, StringComparison.OrdinalIgnoreCase));
-
                 if (columnMetadata is not null)
                 {
                     columnMetadata.IsPrimaryKey = isPrimaryKey;
                     columnMetadata.DataType = DataTypeMapper.Map(dataType);
+
+                    if (columnMetadata.IsPrimaryKey && sequences is not null)
+                    {
+                        var existsSequence = sequences.FirstOrDefault(x => x?.Equals($"SEQ_{metadata.TableName}", StringComparison.OrdinalIgnoreCase) == true);
+
+                        if (existsSequence is not null)
+                        {
+                            columnMetadata.IsIdentity = true;
+                        }
+                    }
                 }
             }
 

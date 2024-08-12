@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core;
+using EntityGenerator.Core.Common;
 using EntityGenerator.Core.Connector;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Generator;
@@ -54,7 +55,7 @@ public partial class App : Application
 
     public static new MainWindow MainWindow => (MainWindow)AppCore.GetRequiredService<IWindow>();
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         Thread.CurrentThread.CurrentUICulture = Thread.CurrentThread.CurrentCulture;
 
@@ -63,6 +64,8 @@ public partial class App : Application
         _ = AppCore.GetRequiredService<ISettingsService>();
 
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
+
+        await Task.Run(WordSegmentor.LoadAsync);
 
         _host.Start();
     }

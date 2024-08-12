@@ -1,7 +1,9 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
+using EntityGenerator.Core.Framework.Impl;
 using EntityGenerator.Core.Metadata;
 using EntityGenerator.Core.Metadata.Oracle;
+using Microsoft.Extensions.Caching.Memory;
 using SqlSugar;
 
 namespace EntityGenerator.Core.Connector.Oracle;
@@ -37,12 +39,18 @@ internal class OracleConnector : IConnector
                 .Replace("{PASSWORD}", oracleConnection.Password)
                 .Replace("{USERID}", oracleConnection.Username);
 
+        var memoryCache = AppCore.GetRequiredService<IMemoryCache>();
+
         var connectionConfig = new ConnectionConfig
         {
             DbType = connection.DbType,
             IsAutoCloseConnection = true,
             ConnectionString = connectionString,
-            InitKeyType = InitKeyType.Attribute
+            InitKeyType = InitKeyType.Attribute,
+            ConfigureExternalServices = new ConfigureExternalServices()
+            {
+                DataInfoCacheService = new InMemoryCacheService(memoryCache)
+            }
         };
 
         var db = new SqlSugarClient(connectionConfig);

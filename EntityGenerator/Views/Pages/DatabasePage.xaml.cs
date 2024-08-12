@@ -21,7 +21,7 @@ public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
         InitializeComponent();
 
         ViewModel.SchemaLoaded += OnSchemaLoaded;
-    }    
+    }
 
     public DatabasePageViewModel ViewModel { get; set; }
 
@@ -49,24 +49,42 @@ public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
         if (e.Source is Wpf.Ui.Controls.TextBox textBox)
         {
             ViewModel.FilterText = textBox.Text;
+
+            var view = ViewModel.TablesView.Cast<TableModel>();
+            if (view.All(x => x.IsSelected))
+            {
+                AllCheckBox.IsChecked = true;
+                ViewModel.CanGenerate = true;
+            }
+            else if (view.All(x => !x.IsSelected))
+            {
+                AllCheckBox.IsChecked = false;
+                ViewModel.CanGenerate = false;
+            }
+            else
+            {
+                AllCheckBox.IsChecked = null;
+                ViewModel.CanGenerate = true;
+            }
         }
     }
 
     private void OnAllCheckBoxClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel.Tables.All(x => x.IsSelected))
+        var view = ViewModel.TablesView.Cast<TableModel>();
+
+        if (view.All(x => x.IsSelected))
         {
-            foreach (var item in ViewModel.Tables)
+            foreach (var item in view)
             {
                 item.IsSelected = false;
             }
 
             AllCheckBox.IsChecked = false;
-            ViewModel.CanGenerate = false;
         }
         else
         {
-            foreach (var item in ViewModel.Tables)
+            foreach (var item in view)
             {
                 item.IsSelected = true;
             }
@@ -91,6 +109,6 @@ public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
 
     void Wpf.Ui.Controls.INavigationAware.OnNavigatedFrom()
     {
-        
+
     }
 }

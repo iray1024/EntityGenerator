@@ -14,6 +14,8 @@ public static class ServiceCollectionExtensions
     /// <returns></returns>
     public static IServiceCollection AddFrameworkCore(this IServiceCollection services)
     {
+        services.AddMemoryCache();
+
         var projectPath = AppContext.BaseDirectory;
 
         var assemblies = Directory.GetFiles(projectPath, "EntityGenerator*.dll");

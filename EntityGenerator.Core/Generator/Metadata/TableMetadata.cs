@@ -11,6 +11,11 @@ public class TableMetadata
     public string TableName { get; set; } = null!;
 
     /// <summary>
+    /// 模式名
+    /// </summary>
+    public string Schema { get; set; } = null!;
+
+    /// <summary>
     /// 描述
     /// </summary>
     public string? Description { get; set; }
