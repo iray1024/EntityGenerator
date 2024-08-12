@@ -102,7 +102,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
         try
         {
             using var reader = await SugarClient.Ado.GetDataReaderAsync(
-            $"select *  /* {Guid.NewGuid()} */ from {sqlBuilder.GetTranslationTableName(sqlBuilder.GetNoTranslationColumnName(metadata.TableName))} WHERE 1=2");
+            $"select *  /* {Guid.NewGuid()} */ from \"{metadata.Schema}\".{sqlBuilder.GetTranslationTableName(sqlBuilder.GetNoTranslationColumnName(metadata.TableName))} WHERE 1=2");
             var schemaTable = reader.GetSchemaTable();
 
             if (schemaTable is null)
@@ -113,20 +113,20 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
             var columnResult = await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
                 select
                      t.column_id as Id, 
-                     (select COMMENTS from user_col_comments where t.table_name=table_name and t.column_name=column_name) as Description,
+                     (select COMMENTS from all_col_comments where t.table_name=table_name and t.column_name=column_name) as Description,
                      t.column_name as DbColumnName,
                      t.data_type as DataType,     
                      t.data_length as Length,        
                      t.data_precision as Precision,  
                      t.data_scale as Scale,     
                      t.nullable as Nullable
-                from user_tab_columns t   
+                from all_tab_columns t   
                 where t.table_name='{metadata.TableName}'
                 order by t.table_name, t.column_id
                 """, new { }, cancellationToken);
 
             var primaryKeyResult = (await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
-                select distinct cu.COLUMN_name KEYNAME  from user_cons_columns cu, user_constraints au 
+                select distinct cu.COLUMN_name KEYNAME  from all_cons_columns cu, all_constraints au 
                 where cu.constraint_name = au.constraint_name
                 and au.constraint_type = 'P' and au.table_name = '{metadata.TableName}'
                 """, new { }, cancellationToken))

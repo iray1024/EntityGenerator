@@ -25,11 +25,9 @@ internal class WordCaseTransformer : ICulturedStringTransformer
         var textInfo = culture.TextInfo;
 
         var slice = WordSegmentor.Segment(input);
+        var slice2 = WordSegmentor.Splitter.InferSpaces(input).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-        if (slice.Length == 1)
-        {
-            slice = WordSegmentor.Splitter.InferSpaces(input).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        }
+        slice = slice.Length > slice2.Length ? slice : slice2;
 
         var sb = new StringBuilder();
 
