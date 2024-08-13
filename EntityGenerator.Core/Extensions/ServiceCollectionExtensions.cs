@@ -16,47 +16,65 @@ public static class ServiceCollectionExtensions
     {
         services.AddMemoryCache();
 
-        var projectPath = AppContext.BaseDirectory;
+        var injectionTypes = GetInjectionTypes();
 
-        var assemblies = Directory.GetFiles(projectPath, "EntityGenerator*.dll");
-
-        if (assemblies.Length == 0)
+        foreach (var injectionType in injectionTypes)
         {
-            var appName = Assembly.GetEntryAssembly()?.GetName().Name;
-            assemblies = [$"{Path.Combine(AppContext.BaseDirectory, $"{appName}.exe")}"];
-        }
-
-        Console.WriteLine(assemblies.Length);
-
-        foreach (var path in assemblies)
-        {
-            var injectionTypes = AssemblyLoadContext.Default.LoadFromAssemblyPath(path)
-                .DefinedTypes
-                .Where(x =>
-                    x.IsClass &&
-                    !x.IsAbstract &&
-                    x.IsDefined(typeof(InjectAttribute), true));
-            Console.WriteLine($"注入类型数量: {injectionTypes.Count()}");
-            foreach (var injectionType in injectionTypes)
+            Console.WriteLine(injectionType.FullName);
+            if (injectionType.GetCustomAttributes<InjectAttribute>(true) is IEnumerable<InjectAttribute> attrs)
             {
-                if (injectionType.GetCustomAttributes<InjectAttribute>(true) is IEnumerable<InjectAttribute> attrs)
+                foreach (var attr in attrs)
                 {
-                    foreach (var attr in attrs)
+                    if (attr is not null)
                     {
-                        if (attr is not null)
-                        {
-                            var type = attr.GetType();
+                        var type = attr.GetType();
 
-                            var interfaceType = type.IsGenericType ? type.GenericTypeArguments[0] : null;
+                        var interfaceType = type.IsGenericType ? type.GenericTypeArguments[0] : null;
 
-                            Inject(services, interfaceType, injectionType, attr);
-                        }
+                        Inject(services, interfaceType, injectionType, attr);
                     }
                 }
             }
         }
 
         return services;
+    }
+
+    /// <summary>
+    /// 获取所有标记为注入类型的类型信息（解决单文件编译没有dll生成的程序集加载问题）
+    /// </summary>
+    private static IEnumerable<TypeInfo> GetInjectionTypes()
+    {
+        var entryAssembly = Assembly.GetEntryAssembly();
+        var entryAssemblyName = entryAssembly?.GetName();
+
+        var assemblies = Directory.GetFiles(AppContext.BaseDirectory, $"{entryAssemblyName?.Name}*.dll");
+
+        if (assemblies.Length > 0)
+        {
+            return assemblies.SelectMany(x => AssemblyLoadContext.Default.LoadFromAssemblyPath(x)
+                .DefinedTypes
+                .Where(x =>
+                    x.IsClass &&
+                    !x.IsAbstract &&
+                    x.IsDefined(typeof(InjectAttribute), true)));
+        }
+
+        var definedAssemmblies = entryAssembly?.GetReferencedAssemblies()
+            .Where(x => !string.IsNullOrEmpty(x.Name) && x.Name.StartsWith("EntityGenerator"))
+            .Concat([entryAssemblyName]);
+
+        if (definedAssemmblies is not null)
+        {
+            return definedAssemmblies.SelectMany(x => x is null ? [] : AssemblyLoadContext.Default.LoadFromAssemblyName(x)
+                .DefinedTypes
+                .Where(x =>
+                    x.IsClass &&
+                    !x.IsAbstract &&
+                    x.IsDefined(typeof(InjectAttribute), true)));
+        }
+
+        return [];
     }
 
     /// <summary>
