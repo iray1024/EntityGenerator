@@ -38,9 +38,9 @@ public partial class @Model.TableMetadata.TableName.Humanize().Transform(To.Lowe
     {
         @if (!string.IsNullOrWhiteSpace(@column.Description))
         {
-            <text>    /// <summary></text><br />
-            <text>    /// @column.Description</text><br />
-            <text>    /// <summary></text><br />
+    @:/// <summary>
+    @:/// @column.Description
+    @:/// </summary>
         }
         <text>    [SugarColumn(ColumnName = </text><text>"</text> @column.ColumnName.ToUpper() <text>"</text>
         @if (column.IsPrimaryKey) {<text>, IsPrimaryKey = true</text>} 

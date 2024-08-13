@@ -113,7 +113,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
             var columnResult = await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
                 select
                      t.column_id as Id, 
-                     (select COMMENTS from all_col_comments where t.table_name=table_name and t.column_name=column_name) as Description,
+                     (select COMMENTS from all_col_comments where t.table_name=table_name and t.column_name=column_name and owner='{metadata.Schema}') as Description,
                      t.column_name as DbColumnName,
                      t.data_type as DataType,     
                      t.data_length as Length,        
@@ -121,7 +121,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                      t.data_scale as Scale,     
                      t.nullable as Nullable
                 from all_tab_columns t   
-                where t.table_name='{metadata.TableName}'
+                where t.table_name='{metadata.TableName}' and t.owner='{metadata.Schema}'
                 order by t.table_name, t.column_id
                 """, new { }, cancellationToken);
 
