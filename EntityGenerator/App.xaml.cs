@@ -93,6 +93,7 @@ public partial class App : Application
 
     private static async Task ShowException(Exception? ex)
     {
+        Console.WriteLine($"获取Loader: {ex?.Message}");
         var loader = AppCore.GetRequiredService<ILoaderProvider>();
 
         if (loader.IsLoading)

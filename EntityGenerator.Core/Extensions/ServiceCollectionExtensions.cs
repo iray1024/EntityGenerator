@@ -20,6 +20,14 @@ public static class ServiceCollectionExtensions
 
         var assemblies = Directory.GetFiles(projectPath, "EntityGenerator*.dll");
 
+        if (assemblies.Length == 0)
+        {
+            var appName = Assembly.GetEntryAssembly()?.GetName().Name;
+            assemblies = [$"{Path.Combine(AppContext.BaseDirectory, $"{appName}.exe")}"];
+        }
+
+        Console.WriteLine(assemblies.Length);
+
         foreach (var path in assemblies)
         {
             var injectionTypes = AssemblyLoadContext.Default.LoadFromAssemblyPath(path)
@@ -28,7 +36,7 @@ public static class ServiceCollectionExtensions
                     x.IsClass &&
                     !x.IsAbstract &&
                     x.IsDefined(typeof(InjectAttribute), true));
-
+            Console.WriteLine($"注入类型数量: {injectionTypes.Count()}");
             foreach (var injectionType in injectionTypes)
             {
                 if (injectionType.GetCustomAttributes<InjectAttribute>(true) is IEnumerable<InjectAttribute> attrs)
