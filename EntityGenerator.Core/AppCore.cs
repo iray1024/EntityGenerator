@@ -20,7 +20,6 @@ public static class AppCore
     public static T GetRequiredService<T>()
         where T : class
     {
-        Thread.Sleep(1000);
         return ServiceProvider.GetRequiredService<T>();
     }
 

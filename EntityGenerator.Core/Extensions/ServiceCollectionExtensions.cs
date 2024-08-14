@@ -20,7 +20,6 @@ public static class ServiceCollectionExtensions
 
         foreach (var injectionType in injectionTypes)
         {
-            Console.WriteLine(injectionType.FullName);
             if (injectionType.GetCustomAttributes<InjectAttribute>(true) is IEnumerable<InjectAttribute> attrs)
             {
                 foreach (var attr in attrs)

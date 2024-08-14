@@ -32,6 +32,8 @@ public class ChildWindow : FluentWindow
             _snackbarService.SetSnackbarPresenter(mainWnd.SnackbarPresenter);
             _contentDialogService.SetDialogHost(mainWnd.RootContentDialog);
             _loaderProvider.SetLoader(mainWnd.Loader, 160, 0);
+
+            mainWnd.Activate();
         }
     }
 }
