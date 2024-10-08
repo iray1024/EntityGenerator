@@ -92,7 +92,7 @@ public partial class App : Application
     }
 
     private static async Task ShowException(Exception? ex)
-    {        
+    {
         var loader = AppCore.GetRequiredService<ILoaderProvider>();
 
         if (loader.IsLoading)

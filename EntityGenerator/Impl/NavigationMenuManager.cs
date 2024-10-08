@@ -37,7 +37,7 @@ internal class NavigationMenuManager : INavigationMenuManager
             TargetPageTag = $"_connection_{connection.Id}",
             InfoBadge = new InfoBadge()
             {
-                Value = "Oracle",
+                Value = $" {connection.Username} ",
                 Severity = InfoBadgeSeverity.Critical
             }
         };
