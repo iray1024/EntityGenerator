@@ -154,6 +154,6 @@ public static partial class WordSegmentor
             lines.Add(line);
         }
 
-        return lines.ToArray();
+        return [.. lines];
     }
 }

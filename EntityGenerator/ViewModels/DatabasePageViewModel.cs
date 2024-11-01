@@ -18,7 +18,6 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using Wpf.Ui;
 using Wpf.Ui.Controls;
-using DbType = SqlSugar.DbType;
 
 namespace EntityGenerator.ViewModels;
 
