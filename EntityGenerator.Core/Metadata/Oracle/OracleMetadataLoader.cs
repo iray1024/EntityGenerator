@@ -26,7 +26,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 cancellationToken);
 
             return cancellationToken.IsCancellationRequested
-                ? (IEnumerable<string>)([])
+                ? ([])
                 : schemas.Cast<IDictionary<string, object>>()
                 .Select(x => x["USERNAME"].ToString()!);
         }
@@ -82,7 +82,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 }
             }
 
-            return cancellationToken.IsCancellationRequested ? (IEnumerable<TableMetadata>)([]) : tables;
+            return cancellationToken.IsCancellationRequested ? ([]) : tables;
         }
         catch
         {
