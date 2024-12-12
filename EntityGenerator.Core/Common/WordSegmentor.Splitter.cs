@@ -29,7 +29,7 @@ public static partial class WordSegmentor
             List<string> words = ["node", "code", "id", "name", "info", "devide", "type", "create", "time", "his", "bg", "color", "op", "page", "num", "add", "btn", "export", "other", "select", "head",
             "style", "body", "sub", "is", "login", "top", "bottom", "left", "ad", "right", "cha", "out", "url", "show", "table", "data", "interface", "request", "method", "group", "role", "old", "new",
             "confirmed", "enterprise", "user", "pwd", "zone", "cent", "alert", "cash", "accept", "term", "bak", "auth", "photo", "father", "level", "mobile", "app", "member", "bind", "transfer", "pinfo",
-            "grade", "detail", "ids", "modify", "from", "end", "address", "order", "kd", "next", "sm", "status", "card", "pic"];
+            "grade", "detail", "ids", "modify", "from", "end", "address", "order", "kd", "next", "sm", "status", "card", "pic", "mofify", "reject", "params", "open", "admin"];
             _wordCosts = words.Select((k, i) => new { Key = k, Value = Math.Log((i + 1) * Math.Log(words.Count)) }).ToDictionary(c => c.Key.ToUpper(), c => c.Value);
             _maxWordLength = words.Select(c => c.Length).Max();
         }

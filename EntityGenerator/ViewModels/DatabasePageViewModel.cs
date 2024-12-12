@@ -43,7 +43,7 @@ public partial class DatabasePageViewModel : ObservableObject
         _tables = new FilteableSortableObservableCollection<TableModel>([], TableSortComparer.Ascending);
 
         TablesView = CollectionViewSource.GetDefaultView(_tables);
-        TablesView.Filter = o => ((TableModel)o).Metadata.TableName.StartsWith(FilterText, StringComparison.OrdinalIgnoreCase);
+        TablesView.Filter = o => ((TableModel)o).Metadata.TableName.Contains(FilterText, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
