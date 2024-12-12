@@ -8,7 +8,6 @@ public static partial class WordSegmentor
     private static readonly List<char> _alphabet = [.. "abcdefghijklmnopqrstuvwxyz0123456789"];
     private static Dictionary<string, double> _bigrams = [];
     private static Dictionary<string, double> _unigrams = [];
-    private static string[] _words = [];
 
     private const double Total = 1024908267229.0;
     private const int Limit = 24;
@@ -17,18 +16,15 @@ public static partial class WordSegmentor
     {
         var bigramsResourceInfo = Application.GetResourceStream(new Uri("pack://application:,,,/EntityGenerator.Core;component/assets/bigrams.txt"));
         var unigramsResourceInfo = Application.GetResourceStream(new Uri("pack://application:,,,/EntityGenerator.Core;component/assets/unigrams.txt"));
-        var wordsResourceInfo = Application.GetResourceStream(new Uri("pack://application:,,,/EntityGenerator.Core;component/assets/words.txt"));
 
         if (bigramsResourceInfo is null ||
-            unigramsResourceInfo is null ||
-            wordsResourceInfo is null)
+            unigramsResourceInfo is null)
         {
-            throw new ResourceReferenceKeyNotFoundException("分词词库资源找不到", "bigrams | unigrams | words");
+            throw new ResourceReferenceKeyNotFoundException("分词词库资源找不到", "bigrams | unigrams");
         }
 
         _bigrams = (await ReadAllLineAsync(bigramsResourceInfo.Stream)).Select(x => x.Split('\t')).ToDictionary(k => k[0], v => double.Parse(v[1])); ;
         _unigrams = (await ReadAllLineAsync(unigramsResourceInfo.Stream)).Select(x => x.Split('\t')).ToDictionary(k => k[0], v => double.Parse(v[1]));
-        _words = await ReadAllLineAsync(wordsResourceInfo.Stream);
     }
 
     public static string[] Segment(string text)
@@ -39,7 +35,7 @@ public static partial class WordSegmentor
         }
         catch
         {
-            return [];
+            return [text];
         }
     }
 
@@ -70,7 +66,7 @@ public static partial class WordSegmentor
 
                     var (suffixScore, suffixWords) = value;
 
-                    yield return new KeyValuePair<double, string[]>(prefixScore + suffixScore, [prefix, .. suffixWords]);
+                    yield return KeyValuePair.Create<double, string[]>(prefixScore + suffixScore, [prefix, .. suffixWords]);
                 }
             }
 

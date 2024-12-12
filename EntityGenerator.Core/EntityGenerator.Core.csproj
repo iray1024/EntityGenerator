@@ -13,14 +13,13 @@
 		<PackageReference Include="Humanizer.Core" Version="2.14.1" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
 		<PackageReference Include="RazorLight" Version="2.3.1" />
-    <PackageReference Include="SqlSugarCore" Version="5.1.4.170" />
+    <PackageReference Include="SqlSugarCore" Version="5.1.4.171" />
 		<PackageReference Include="WPF-UI" Version="3.0.5" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="assets\bigrams.txt" />
     <Resource Include="assets\unigrams.txt" />
-    <Resource Include="assets\words.txt" />
   </ItemGroup>
 
 </Project>
