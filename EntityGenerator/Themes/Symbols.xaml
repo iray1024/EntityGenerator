@@ -2,6 +2,7 @@
 
     <!--<BitmapImage x:Key="Logo" UriSource="pack://application:,,,/assets/logo.png" />-->
     <BitmapImage x:Key="Oracle" UriSource="pack://application:,,,/assets/dark/Oracle.png" />
+    <BitmapImage x:Key="PostgreSQL" UriSource="pack://application:,,,/assets/dark/PostgreSQL.png" />
 
 
 </ResourceDictionary>

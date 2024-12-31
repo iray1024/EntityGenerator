@@ -1,4 +1,6 @@
-﻿namespace EntityGenerator.Core.Connector.Abstractions;
+﻿using System.Runtime.CompilerServices;
+
+namespace EntityGenerator.Core.Connector.Abstractions;
 
 /// <summary>
 /// 连接配置面板的抽象接口
@@ -10,6 +12,12 @@ public interface IConnectionPanel<TViewModel, TConnection> : IConnectionPanel
     where TConnection : class, IConnection
 {
     TViewModel ViewModel { get; set; }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    IConnection IConnectionPanel.GetConnection()
+    {
+        return ViewModel.Connection;
+    }
 }
 
 /// <summary>

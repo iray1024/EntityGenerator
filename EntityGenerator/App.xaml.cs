@@ -45,6 +45,7 @@ public partial class App : Application
                 });
 
             services.Register(SqlSugar.DbType.Oracle, (ImageSource)Current.Resources["Oracle"]);
+            services.Register(SqlSugar.DbType.PostgreSQL, (ImageSource)Current.Resources["PostgreSQL"]);
 
             services.AddTransientFromNamespace("EntityGenerator.Views", AppCore.Assembly);
             services.AddTransientFromNamespace("EntityGenerator.ViewModels", AppCore.Assembly);

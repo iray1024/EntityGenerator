@@ -90,6 +90,7 @@
                                     <ui:Image
                                         Width="{Binding ViewModel.LogoMaxWidth, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ConnectionWindow}}"
                                         Height="{Binding ViewModel.LogoMaxWidth, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ConnectionWindow}}"
+                                        MaxWidth="128"
                                         Cursor="Hand"
                                         MouseEnter="OnMouseEnter"
                                         MouseLeave="OnMouseLeave"

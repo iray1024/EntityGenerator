@@ -1,0 +1,121 @@
+﻿<UserControl
+    x:Class="EntityGenerator.Core.Controls.PostgreSqlConnectionPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:EntityGenerator.Core.Controls"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    d:DataContext="{d:DesignInstance local:PostgreSqlConnectionPanel,
+                                     IsDesignTimeCreatable=False}"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <Grid Margin="24,0,24,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="auto" />
+            <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <Grid Grid.Row="0" Grid.Column="0">
+            <Label
+                Margin="12,0,0,0"
+                Content="主机"
+                Target="{Binding ElementName=NamespaceTextBox}" />
+            <ui:TextBox
+                x:Name="HostTextBox"
+                Width="160"
+                MinWidth="160"
+                Margin="0,22,0,22"
+                HorizontalAlignment="Left"
+                PlaceholderText="主机地址">
+                <ui:TextBox.Text>
+                    <Binding
+                        Converter="{StaticResource IPAddressConverter}"
+                        Mode="TwoWay"
+                        NotifyOnValidationError="True"
+                        Path="ViewModel.Connection.Host"
+                        UpdateSourceTrigger="Default"
+                        ValidatesOnDataErrors="True" />
+                </ui:TextBox.Text>
+            </ui:TextBox>
+        </Grid>
+        <Grid
+            Grid.Row="0"
+            Grid.Column="1"
+            Margin="12,0,0,0">
+            <Label
+                Margin="12,0,0,0"
+                Content="端口"
+                Target="{Binding ElementName=PortTextBox}" />
+            <ui:TextBox
+                x:Name="PortTextBox"
+                Width="160"
+                MinWidth="160"
+                Margin="0,22,0,22"
+                HorizontalAlignment="Left"
+                PlaceholderText="端口号">
+                <ui:TextBox.Text>
+                    <Binding
+                        Mode="TwoWay"
+                        NotifyOnValidationError="True"
+                        Path="ViewModel.Connection.Port"
+                        UpdateSourceTrigger="Default"
+                        ValidatesOnDataErrors="True" />
+                </ui:TextBox.Text>
+            </ui:TextBox>
+        </Grid>
+
+        <Grid Grid.Row="1" Grid.Column="0">
+            <Label
+                Margin="12,0,0,0"
+                Content="数据库"
+                Target="{Binding ElementName=DatabaseTextBox}" />
+            <ui:TextBox
+                x:Name="DatabaseTextBox"
+                Width="160"
+                MinWidth="160"
+                Margin="0,22,0,22"
+                HorizontalAlignment="Left"
+                PlaceholderText="数据库"
+                Text="{Binding ViewModel.Connection.Database, Mode=TwoWay}" />
+        </Grid>
+
+        <Grid Grid.Row="2" Grid.Column="0">
+            <Label
+                Margin="12,0,0,0"
+                Content="用户名"
+                Target="{Binding ElementName=UsernameTextBox}" />
+            <ui:TextBox
+                x:Name="UsernameTextBox"
+                Width="160"
+                MinWidth="160"
+                Margin="0,22,0,22"
+                HorizontalAlignment="Left"
+                PlaceholderText="用户名"
+                Text="{Binding ViewModel.Connection.Username, Mode=TwoWay}" />
+        </Grid>
+
+        <Grid
+            Grid.Row="2"
+            Grid.Column="1"
+            Margin="12,0,0,0">
+            <Label
+                Margin="12,0,0,0"
+                Content="密码"
+                Target="{Binding ElementName=PasswordTextBox}" />
+            <ui:PasswordBox
+                x:Name="PasswordTextBox"
+                Width="160"
+                MinWidth="160"
+                Margin="0,22,0,22"
+                HorizontalAlignment="Left"
+                Password="{Binding ViewModel.Connection.Password, Mode=TwoWay}"
+                PlaceholderText="密码" />
+        </Grid>
+    </Grid>
+</UserControl>

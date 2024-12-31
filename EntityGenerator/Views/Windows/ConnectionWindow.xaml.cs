@@ -186,6 +186,6 @@ public partial class ConnectionWindow
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        AppCore.MainWindow.SizeChanged -= OnSizeChanged;        
+        AppCore.MainWindow.SizeChanged -= OnSizeChanged;
     }
 }
