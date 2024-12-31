@@ -1,4 +1,4 @@
-﻿using EntityGenerator.Core; 
+﻿using EntityGenerator.Core;
 using EntityGenerator.Core.Framework.Abstractions;
 using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Settings;
