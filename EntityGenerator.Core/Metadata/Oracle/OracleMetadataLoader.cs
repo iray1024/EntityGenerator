@@ -53,9 +53,9 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                             SELECT 
                                 at.OWNER, 
                                 at.TABLE_NAME name, 
-                                (select COMMENTS from user_tab_comments where at.table_name=table_name )  as Description
+                                (select COMMENTS from all_tab_comments where at.table_name=table_name and owner = '{schema}')  as Description
                             FROM ALL_TABLES at
-                            WHERE OWNER = '{schema}'and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
+                            WHERE at.OWNER = '{schema}' and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
                             and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
                             and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
                             ORDER BY name
