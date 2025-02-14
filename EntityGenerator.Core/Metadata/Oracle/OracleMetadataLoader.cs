@@ -53,7 +53,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                             SELECT 
                                 at.OWNER, 
                                 at.TABLE_NAME name, 
-                                (select COMMENTS from all_tab_comments where at.table_name=table_name and owner = '{schema}')  as Description
+                                (select COMMENTS from all_tab_comments where at.table_name=table_name and owner = '{schema}') as Description
                             FROM ALL_TABLES at
                             WHERE at.OWNER = '{schema}' and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
                             and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
@@ -67,6 +67,27 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                     Schema = schema,
                     Description = x.Description
                 });
+
+            var views = SugarClient.DbMaintenance.GetTableInfoList((x, y) =>
+            {
+                return $"""
+                        SELECT 
+                            at.OWNER, 
+                            at.VIEW_NAME name, 
+                            (select COMMENTS from all_tab_comments where at.view_name=table_name and owner = '{schema}') as Description
+                        FROM ALL_VIEWS at
+                        WHERE at.OWNER = '{schema}' and at.VIEW_NAME != 'HELP' and at.VIEW_NAME NOT LIKE '%$%'
+                        and at.VIEW_NAME NOT LIKE 'LOGMNRC_%' and at.VIEW_NAME != 'LOGMNRP_CTAS_PART_MAP'
+                        and at.VIEW_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.VIEW_NAME != 'SQLPLUS_PRODUCT_PROFILE'
+                        ORDER BY name
+                        """;
+            })
+            .Select(x => new TableMetadata
+            {
+                TableName = x.Name,
+                Schema = schema,
+                Description = x.Description
+            });
 
             IEnumerable<string?> sequences;
             if (!SugarClient.DataCache.Servie.ContainsKey<IEnumerable<string?>>(schema))
@@ -82,7 +103,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 }
             }
 
-            return cancellationToken.IsCancellationRequested ? ([]) : tables;
+            return cancellationToken.IsCancellationRequested ? ([]) : tables.Concat(views);
         }
         catch
         {
