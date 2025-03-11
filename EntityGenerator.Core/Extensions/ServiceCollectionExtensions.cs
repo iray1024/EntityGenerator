@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core.Framework.Attributes;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
@@ -47,7 +48,7 @@ public static class ServiceCollectionExtensions
         var entryAssembly = Assembly.GetEntryAssembly();
         var entryAssemblyName = entryAssembly?.GetName();
 
-        var assemblies = Directory.GetFiles(AppContext.BaseDirectory, $"{entryAssemblyName?.Name}*.dll");
+        var assemblies = Directory.GetFiles(AppContext.BaseDirectory, $"EntityGenerator*.dll");
 
         if (assemblies.Length > 0)
         {
@@ -99,10 +100,7 @@ public static class ServiceCollectionExtensions
 
             foreach (var type in types)
             {
-                if (services.All(x => x.ServiceType != type))
-                {
-                    _ = services.AddTransient(type);
-                }
+                services.TryAddTransient(type);
             }
         }
 
