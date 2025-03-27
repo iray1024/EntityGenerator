@@ -3,6 +3,7 @@ using EntityGenerator.Core.Framework.Utils;
 using EntityGenerator.ViewModels;
 using System.Windows.Media;
 using Wpf.Ui;
+using Wpf.Ui.Abstractions.Controls;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 

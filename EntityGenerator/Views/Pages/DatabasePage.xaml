@@ -51,11 +51,11 @@
             </Grid.ColumnDefinitions>
             <Grid
                 Grid.Column="0"
-                Margin="0,0,0,24"
+                Margin="0,3,0,24"
                 SnapsToDevicePixels="True"
                 UseLayoutRounding="True">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="30" />
+                    <RowDefinition Height="33" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <ui:TextBlock
@@ -83,17 +83,17 @@
 
             <Grid Grid.Column="1" Margin="12,0,0,0">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="30" />
+                    <RowDefinition Height="33" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0">
                     <CheckBox
                         x:Name="AllCheckBox"
-                        Margin="5,0,0,2"
+                        Margin="5,0,0,0"
                         Click="OnAllCheckBoxClick"
                         IsThreeState="True" />
                     <ui:TextBlock
-                        Margin="34,0,0,0"
+                        Margin="45,2,0,0"
                         FontTypography="Subtitle"
                         Foreground="{ui:ThemeResource TextFillColorPrimaryBrush}"
                         Text="表名" />

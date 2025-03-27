@@ -8,9 +8,10 @@ using System.Windows.Controls;
 namespace EntityGenerator.Views.Pages;
 
 [Inject]
-public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
+public partial class DatabasePage : Page, Wpf.Ui.Abstractions.Controls.INavigationAware
 {
     private CancellationTokenSource _cancellationTokenSource = new();
+
     public DatabasePage()
     {
         var vm = AppCore.GetRequiredService<DatabasePageViewModel>();
@@ -101,14 +102,16 @@ public partial class DatabasePage : Page, Wpf.Ui.Controls.INavigationAware
         root.Visibility = Visibility.Visible;
     }
 
-    void Wpf.Ui.Controls.INavigationAware.OnNavigatedTo()
+    Task Wpf.Ui.Abstractions.Controls.INavigationAware.OnNavigatedToAsync()
     {
         root.Visibility = Visibility.Hidden;
         AllCheckBox.IsChecked = false;
+
+        return Task.CompletedTask;
     }
 
-    void Wpf.Ui.Controls.INavigationAware.OnNavigatedFrom()
+    Task Wpf.Ui.Abstractions.Controls.INavigationAware.OnNavigatedFromAsync()
     {
-
+        return Task.CompletedTask;
     }
 }
