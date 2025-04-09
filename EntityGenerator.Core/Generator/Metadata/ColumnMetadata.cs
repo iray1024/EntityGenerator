@@ -44,4 +44,9 @@ public class ColumnMetadata
     /// 类型名称
     /// </summary>
     public string DataType { get; set; } = null!;
+
+    /// <summary>
+    /// 默认值
+    /// </summary>
+    public string? DefaultValue { get; set; }
 }

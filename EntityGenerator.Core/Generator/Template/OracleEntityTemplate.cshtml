@@ -43,8 +43,9 @@ public partial class @Model.TableMetadata.TableName.Humanize().Transform(To.Lowe
     @:/// </summary>
         }
         <text>    [SugarColumn(ColumnName = </text><text>"</text> @column.ColumnName.ToUpper() <text>"</text>
-        @if (column.IsPrimaryKey) {<text>, IsPrimaryKey = true</text>} 
-        @if (column.IsIdentity) {<text>, IsIdentity = true</text>} 
+        @if (column.DefaultValue is not null) {<text>, IsOnlyIgnoreInsert = true</text>}
+        @if (column.IsPrimaryKey) {<text>, IsPrimaryKey = true</text>}
+        @if (column.IsIdentity) {<text>, IsIdentity = true</text>}
         @if (column.IsJson) {<text>, IsJson = true</text>}
         @if (column.IsIdentity) {<text>, OracleSequenceName = "SEQ_@column.Table.TableName"</text>} 
         <text>)]</text><br />

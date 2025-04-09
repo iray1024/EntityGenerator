@@ -127,7 +127,8 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                      t.data_type as DataType,     
                      t.data_length as Length,        
                      t.data_precision as Precision,  
-                     t.data_scale as Scale,     
+                     t.data_scale as Scale,
+                     t.data_default AS DefaultValue,
                      t.nullable as Nullable
                 from all_tab_columns t   
                 where t.table_name='{metadata.TableName}' and t.owner='{metadata.Schema}'
@@ -158,6 +159,7 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 columnMetadata.ColumnName = item["DBCOLUMNNAME"].ToString()!;
                 columnMetadata.Description = item["DESCRIPTION"]?.ToString();
                 columnMetadata.IsNullable = item["NULLABLE"].ToString() is "Y";
+                columnMetadata.DefaultValue = item["DEFAULTVALUE"]?.ToString()?.Trim();
 
                 columns.Add(columnMetadata);
             }
