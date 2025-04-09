@@ -1,6 +1,7 @@
 @model EntityGenerator.Core.Generator.GenerationContext
 @using Humanizer;
 @using EntityGenerator.Core.Common;
+@using EntityGenerator.Core.Extensions;
 using SqlSugar;
 @foreach (var _using in Model.Usings)
 {
@@ -42,14 +43,13 @@ public partial class @Model.TableMetadata.TableName.Humanize().Transform(To.Lowe
     @:/// @column.Description
     @:/// </summary>
         }
-        <text>    [SugarColumn(ColumnName = </text><text>"</text> @column.ColumnName.ToUpper() <text>"</text>
-        @if (column.DefaultValue is not null) {<text>, IsOnlyIgnoreInsert = true</text>}
+        <text>    [SugarColumn(ColumnName = </text><text>"</text> @column.ColumnName.ToUpper() <text>"</text>       
         @if (column.IsPrimaryKey) {<text>, IsPrimaryKey = true</text>}
         @if (column.IsIdentity) {<text>, IsIdentity = true</text>}
         @if (column.IsJson) {<text>, IsJson = true</text>}
         @if (column.IsIdentity) {<text>, OracleSequenceName = "SEQ_@column.Table.TableName"</text>} 
         <text>)]</text><br />
-        <text>    public </text> @column.DataType @if (@column.IsNullable) { <text>?</text> } <text> </text> @column.ColumnName.Humanize().Transform(WordSegmentor.WordCase) <text> { get; set; }</text> @if (!column.IsNullable && column.DataType is "string") { <text> = null!;</text> }<br />
+        <text>    public </text> @column.DataType @if (@column.IsNullable) { <text>?</text> } <text> </text> @column.ColumnName.Humanize().Transform(WordSegmentor.WordCase) <text> { get; set; }</text> @if (!column.IsNullable && column.DataType is "string") { <text> = null!;</text> } else if (column.DefaultValue is not null) { <text> = @column.GetDefaultValue();</text> }<br />
         {
             @if (index != Model.TableMetadata.Columns.Length - 1)
             {
