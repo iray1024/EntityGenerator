@@ -35,7 +35,7 @@ internal class OracleConnector : IConnector
                 .Replace("{PORT}", oracleConnection.Port.ToString())
                 .Replace("{MODE}", oracleConnection.Mode is OracleInstanceLocateMode.Sid
                     ? $"SID={oracleConnection.Database}"
-                    : $"Service name={oracleConnection.Database}")
+                    : $"SERVICE_NAME={oracleConnection.Database}")
                 .Replace("{PASSWORD}", oracleConnection.Password)
                 .Replace("{USERID}", oracleConnection.Username);
 
