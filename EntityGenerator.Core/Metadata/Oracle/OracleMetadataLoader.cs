@@ -51,22 +51,20 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 {
                     return $"""
                             SELECT 
-                                at.OWNER, 
-                                at.TABLE_NAME name, 
-                                (select COMMENTS from all_tab_comments where at.table_name=table_name and owner = '{schema}') as Description
+                            	at.OWNER, 
+                            	at.TABLE_NAME AS name, 
+                            	tc.COMMENTS AS Description
                             FROM ALL_TABLES at
-                            WHERE at.OWNER = '{schema}' and at.TABLE_NAME != 'HELP' and at.TABLE_NAME NOT LIKE '%$%'
-                            and at.TABLE_NAME NOT LIKE 'LOGMNRC_%' and at.TABLE_NAME != 'LOGMNRP_CTAS_PART_MAP'
-                            and at.TABLE_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.TABLE_NAME != 'SQLPLUS_PRODUCT_PROFILE'
+                            LEFT JOIN ALL_TAB_COMMENTS tc ON at.TABLE_NAME = tc.TABLE_NAME AND at.OWNER = tc.OWNER AND tc.OWNER = '{schema}'
+                            WHERE at.OWNER = '{schema}' AND at.TABLE_NAME LIKE 'T%'
                             UNION
                             SELECT 
-                                at.OWNER, 
-                                at.VIEW_NAME name, 
-                                (select COMMENTS from all_tab_comments where at.view_name=table_name and owner = '{schema}') as Description
-                            FROM ALL_VIEWS at
-                            WHERE at.OWNER = '{schema}' and at.VIEW_NAME != 'HELP' and at.VIEW_NAME NOT LIKE '%$%'
-                            and at.VIEW_NAME NOT LIKE 'LOGMNRC_%' and at.VIEW_NAME != 'LOGMNRP_CTAS_PART_MAP'
-                            and at.VIEW_NAME != 'LOGMNR_LOGMNR_BUILDLOG' and at.VIEW_NAME != 'SQLPLUS_PRODUCT_PROFILE'
+                            	av.OWNER, 
+                            	av.VIEW_NAME AS name, 
+                            	vc.COMMENTS AS Description
+                            FROM ALL_VIEWS av
+                            LEFT JOIN ALL_TAB_COMMENTS vc ON av.VIEW_NAME = vc.TABLE_NAME AND av.OWNER = vc.OWNER AND vc.OWNER = '{schema}'
+                            WHERE av.OWNER = '{schema}' AND av.VIEW_NAME LIKE 'V%'
                             ORDER BY name
                             """;
                 })
@@ -120,19 +118,26 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
             }
 
             var columnResult = await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
-                select
-                     t.column_id as Id, 
-                     (select COMMENTS from all_col_comments where t.table_name=table_name and t.column_name=column_name and owner='{metadata.Schema}') as Description,
-                     t.column_name as DbColumnName,
-                     t.data_type as DataType,     
-                     t.data_length as Length,        
-                     t.data_precision as Precision,  
-                     t.data_scale as Scale,
-                     t.data_default AS DefaultValue,
-                     t.nullable as Nullable
-                from all_tab_columns t   
-                where t.table_name='{metadata.TableName}' and t.owner='{metadata.Schema}'
-                order by t.table_name, t.column_id
+                SELECT
+                    t.column_id as Id, 
+                    c.comments as Description,
+                    t.column_name as DbColumnName,
+                    t.data_type as DataType,     
+                    t.data_length as Length,        
+                    t.data_precision as Precision,  
+                    t.data_scale as Scale,
+                    t.data_default AS DefaultValue,
+                    t.nullable as Nullable
+                FROM all_tab_columns t
+                LEFT JOIN all_col_comments c ON 
+                    t.table_name = c.table_name AND 
+                    t.column_name = c.column_name AND 
+                    c.owner = t.owner AND
+                    c.owner = '{metadata.Schema}'
+                WHERE 
+                    t.table_name = '{metadata.TableName}' AND 
+                    t.owner = '{metadata.Schema}'
+                ORDER BY t.column_id
                 """, new { }, cancellationToken);
 
             var primaryKeyResult = (await SugarClient.Ado.SqlQueryAsync<dynamic>($"""
