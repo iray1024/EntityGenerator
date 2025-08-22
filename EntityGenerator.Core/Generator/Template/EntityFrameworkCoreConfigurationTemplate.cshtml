@@ -22,7 +22,7 @@ namespace @Model.Namespace;
 }
 public partial class @(baseName)Map : IEntityTypeConfiguration<@fullName>
 {
-    public void Configure(EntityTypeBuilder<@baseName> builder)
+    public void Configure(EntityTypeBuilder<@fullName> builder)
     {
         builder.ToTable("@Model.TableMetadata.TableName");
 
