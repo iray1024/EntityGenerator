@@ -30,8 +30,14 @@ internal abstract class GeneratorBase : IEntityGenerator
 
     public virtual async Task GenerateAsync(GenerationContext generationContext, CancellationToken cancellationToken = default)
     {
+        var result = await RenderAsync(generationContext, TemplateKey);
+        await OutputAsync(generationContext, result);
+    }
+
+    protected async Task<string> RenderAsync(GenerationContext generationContext, string templateKey)
+    {
         ITemplatePage? template = null;
-        var lookupResult = RazorEngine.Handler.Cache.RetrieveTemplate(TemplateKey);
+        var lookupResult = RazorEngine.Handler.Cache.RetrieveTemplate(templateKey);
 
         if (lookupResult.Success)
         {
@@ -39,12 +45,12 @@ internal abstract class GeneratorBase : IEntityGenerator
             template.DisableEncoding = true;
         }
 
-        template ??= await RazorEngine.CompileTemplateAsync(TemplateKey);
+        template ??= await RazorEngine.CompileTemplateAsync(templateKey);
         var result = await RazorEngine.RenderTemplateAsync(template, generationContext);
 
         result = result.Replace("<br />", string.Empty);
 
-        await OutputAsync(generationContext, result);
+        return result;
     }
 
     protected static async Task OutputAsync(GenerationContext generationContext, string templateContent, string? filename = null)

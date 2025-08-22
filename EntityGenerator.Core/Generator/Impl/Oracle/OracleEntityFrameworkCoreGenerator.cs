@@ -1,6 +1,5 @@
 ﻿using EntityGenerator.Core.Generator.Abstractions;
 using Humanizer;
-using RazorLight;
 
 namespace EntityGenerator.Core.Generator.Impl.Oracle;
 
@@ -19,19 +18,7 @@ internal sealed class OracleEntityFrameworkCoreGenerator : GeneratorBase, IEntit
     {
         await base.GenerateAsync(generationContext, cancellationToken);
 
-        ITemplatePage? template = null;
-        var lookupResult = RazorEngine.Handler.Cache.RetrieveTemplate(_entityConfigurationTemplate);
-        if (lookupResult.Success)
-        {
-            template = lookupResult.Template.TemplatePageFactory();
-            template.DisableEncoding = true;
-        }
-
-        template ??= await RazorEngine.CompileTemplateAsync(_entityConfigurationTemplate);
-        var result = await RazorEngine.RenderTemplateAsync(template, generationContext);
-
-        result = result.Replace("<br />", string.Empty);
-
+        var result = await RenderAsync(generationContext, _entityConfigurationTemplate);
         await OutputAsync(generationContext, result, $"{generationContext.TableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty)}Map");
     }
 }
