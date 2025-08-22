@@ -8,7 +8,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="生成配置"
     Width="700"
-    Height="590"
+    Height="620"
     d:DataContext="{d:DesignInstance local:GenerateWindow,
                                      IsDesignTimeCreatable=False}"
     ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
@@ -44,8 +44,32 @@
                     <RowDefinition Height="auto" />
                     <RowDefinition Height="auto" />
                     <RowDefinition Height="auto" />
+                    <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0" Margin="0,12,0,12">
+                    <Grid>
+                        <Label
+                            Margin="12,0,0,0"
+                            Content="数据库驱动提供程序"
+                            Target="{Binding ElementName=ProviderType}" />
+                        <ComboBox
+                            x:Name="ProviderType"
+                            MinWidth="200"
+                            Margin="0,22,0,0"
+                            HorizontalAlignment="Left"
+                            ItemsSource="{Binding ViewModel.ProviderTypes}"
+                            MaxDropDownHeight="200"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            SelectedValue="{Binding ViewModel.SelectedProviderType, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource DatabaseDriverProviderConverter}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                </Grid>
+                <Grid Grid.Row="1">
                     <Label
                         Margin="12,0,0,0"
                         Content="命名空间"
@@ -54,7 +78,7 @@
                         x:Name="NamespaceTextBox"
                         Width="300"
                         MinWidth="300"
-                        Margin="1,22,0,22"
+                        Margin="1,22,0,12"
                         HorizontalAlignment="Left"
                         PlaceholderText="实体的命名空间">
                         <ui:TextBox.Text>
@@ -70,7 +94,7 @@
                         </ui:TextBox.Text>
                     </ui:TextBox>
                 </Grid>
-                <Grid Grid.Row="1">
+                <Grid Grid.Row="2">
                     <Label
                         Margin="12,0,0,0"
                         Content="实体后缀名"
@@ -79,12 +103,12 @@
                         x:Name="SuffixTextBox"
                         Width="300"
                         MinWidth="300"
-                        Margin="0,22,0,24"
+                        Margin="0,22,0,12"
                         HorizontalAlignment="Left"
                         PlaceholderText="实体的后缀名（非必填）"
                         Text="{Binding ViewModel.Suffix}" />
                 </Grid>
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="3">
                     <Label
                         Margin="12,0,0,0"
                         Content="基类"
@@ -93,13 +117,12 @@
                         x:Name="BaseClassTextBox"
                         Width="300"
                         MinWidth="300"
-                        Margin="0,22,0,22"
+                        Margin="0,22,0,12"
                         HorizontalAlignment="Left"
                         PlaceholderText="实体的基类（非必填）"
                         Text="{Binding ViewModel.BaseClass}" />
                 </Grid>
-
-                <Grid Grid.Row="3" Margin="0,0,24,0">
+                <Grid Grid.Row="4" Margin="0,0,24,0">
                     <ui:CardExpander ContentPadding="0" CornerRadius="6">
                         <ui:CardExpander.Header>
                             <Grid>
@@ -190,8 +213,7 @@
                         </ui:CardExpander.Style>
                     </ui:CardExpander>
                 </Grid>
-
-                <Grid Grid.Row="4" Margin="0,12,24,12">
+                <Grid Grid.Row="5" Margin="0,12,24,12">
                     <ui:CardExpander ContentPadding="0" CornerRadius="6">
                         <ui:CardExpander.Header>
                             <Grid>
@@ -282,8 +304,7 @@
                         </ui:CardExpander.Style>
                     </ui:CardExpander>
                 </Grid>
-
-                <Grid Grid.Row="5">
+                <Grid Grid.Row="6">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="auto" />
@@ -298,7 +319,7 @@
                                 x:Name="OutputPathTextBox"
                                 Width="300"
                                 MinWidth="300"
-                                Margin="0,22,0,22"
+                                Margin="0,22,0,12"
                                 HorizontalAlignment="Left"
                                 IsReadOnly="True"
                                 PlaceholderText="实体的输出路径"
@@ -306,7 +327,7 @@
                         </Grid>
                         <ui:Button
                             Grid.Column="1"
-                            Margin="12,0,0,0"
+                            Margin="12,0,0,-10"
                             HorizontalAlignment="Left"
                             Command="{Binding ViewModel.ChangeOutputPathCommand}"
                             Content="浏览" />
@@ -314,9 +335,10 @@
                 </Grid>
 
                 <Grid
-                    Grid.Row="6"
-                    Margin="0,0,32,24"
-                    HorizontalAlignment="Right">
+                    Grid.Row="7"
+                    Margin="0,0,25,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top">
                     <ui:Button Click="OnEnsureGenerate" Content="确定" />
                 </Grid>
             </Grid>

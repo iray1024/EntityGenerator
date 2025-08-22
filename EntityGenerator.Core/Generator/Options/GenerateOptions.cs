@@ -1,10 +1,15 @@
-﻿namespace EntityGenerator.Core.Generator;
+﻿namespace EntityGenerator.Core.Generator.Options;
 
 /// <summary>
 /// 生成配置类
 /// </summary>
 public class GenerateOptions
 {
+    /// <summary>
+    /// 数据库驱动提供程序类型
+    /// </summary>
+    public DatabaseDriverProviderType DatabaseDriverProviderType { get; set; } = DatabaseDriverProviderType.SqlSugar;
+
     /// <summary>
     /// 实体命名空间
     /// </summary>

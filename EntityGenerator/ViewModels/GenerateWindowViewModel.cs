@@ -1,12 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EntityGenerator.Core.Framework.Attributes;
-using EntityGenerator.Core.Generator;
+using EntityGenerator.Core.Generator.Options;
 using EntityGenerator.Core.Models;
 using EntityGenerator.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Win32;
+using SqlSugar;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 
@@ -17,6 +18,12 @@ public partial class GenerateWindowViewModel : ObservableObject
 {
     private readonly ISettingsService _settingsService;
     private readonly IOptionsSnapshot<GenerateOptions> _generateOptions;
+
+    [ObservableProperty]
+    private ObservableCollection<DatabaseDriverProviderType> _providerTypes = [];
+
+    [ObservableProperty]
+    private DatabaseDriverProviderType _selectedProviderType;
 
     [ObservableProperty]
     private string? _namespace;
@@ -43,6 +50,10 @@ public partial class GenerateWindowViewModel : ObservableObject
         _settingsService = settingsService;
         _generateOptions = options;
 
+        ProviderTypes = [DatabaseDriverProviderType.SqlSugar, DatabaseDriverProviderType.EntityFrameworkCore];
+
+        SelectedProviderType = options.Value.DatabaseDriverProviderType;
+
         Namespace = options.Value.Namespace;
         Suffix = options.Value.Suffix;
         BaseClass = options.Value.BaseClass;
@@ -63,6 +74,7 @@ public partial class GenerateWindowViewModel : ObservableObject
         if (!string.IsNullOrWhiteSpace(Namespace) &&
             !string.IsNullOrWhiteSpace(OutputPath))
         {
+            _generateOptions.Value.DatabaseDriverProviderType = SelectedProviderType;
             _generateOptions.Value.Namespace = Namespace;
             _generateOptions.Value.Suffix = Suffix;
             _generateOptions.Value.BaseClass = BaseClass;

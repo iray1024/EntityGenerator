@@ -1,0 +1,54 @@
+﻿@model EntityGenerator.Core.Generator.GenerationContext
+@using Humanizer;
+@using EntityGenerator.Core.Common;
+@using EntityGenerator.Core.Extensions;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+@foreach (var _using in Model.Usings)
+{
+    <text>using @_using;</text><br />
+}
+
+namespace @Model.Namespace;
+
+@if (!string.IsNullOrEmpty(@Model.TableMetadata.Description))
+{
+@:/// <summary>
+@:/// @Model.TableMetadata.Description
+@:/// </summary>
+}
+@{
+    var baseName = Model.TableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty);
+    var fullName = baseName + Model.Suffix;
+}
+public partial class @(baseName)Map : IEntityTypeConfiguration<@fullName>
+{
+    public void Configure(EntityTypeBuilder<@baseName> builder)
+    {
+        builder.ToTable("@Model.TableMetadata.TableName");
+
+@{
+    var primaryColumn = Model.TableMetadata.Columns.FirstOrDefault(x => x.IsPrimaryKey);
+    if (primaryColumn is not null)
+    {
+        var primaryColumnName = primaryColumn.ColumnName.Humanize().Transform(WordSegmentor.WordCase);
+
+        @:builder.HasKey(t => t.@primaryColumnName);
+        @:builder.Property(t => t.@primaryColumnName).HasColumnName("@primaryColumn.ColumnName")
+        @if (primaryColumn.IsIdentity)
+        {
+            @:.HasDefaultValueSql("SEQ_@(Model.TableMetadata.TableName).NEXTVAL")
+            @:.ValueGeneratedOnAdd();
+        }
+    }
+    <br />
+    foreach (var column in Model.TableMetadata.Columns)
+    {
+        if (column.IsPrimaryKey)
+        {
+            continue;
+        }
+
+        @:builder.Property(t => t.@(column.ColumnName.Humanize().Transform(WordSegmentor.WordCase))).HasColumnName("@column.ColumnName")@if (column.IsNullable) { <text>.IsRequired(false);</text> } else { <text>.IsRequired();</text> }
+    }
+}
+}

@@ -1,6 +1,6 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Connector.Oracle;
-using EntityGenerator.Core.Generator;
+using EntityGenerator.Core.Generator.Options;
 using SqlSugar;
 using Wpf.Ui.Appearance;
 

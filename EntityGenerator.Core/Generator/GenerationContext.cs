@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core.Generator.Metadata;
+using EntityGenerator.Core.Generator.Options;
 
 namespace EntityGenerator.Core.Generator;
 

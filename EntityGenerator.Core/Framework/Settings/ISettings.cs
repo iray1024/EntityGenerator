@@ -1,5 +1,5 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
-using EntityGenerator.Core.Generator;
+using EntityGenerator.Core.Generator.Options;
 using System.Collections.ObjectModel;
 using Wpf.Ui.Appearance;
 

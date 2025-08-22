@@ -5,6 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Generator\Template\EntityFrameworkCoreConfigurationTemplate.cshtml" />
+    <EmbeddedResource Include="Generator\Template\EntityFrameworkCoreEntityTemplate.cshtml" />
     <EmbeddedResource Include="Generator\Template\OracleEntityTemplate.cshtml" />
   </ItemGroup>
 

@@ -61,25 +61,40 @@
                         <Setter.Value>
                             <ListBox
                                 x:Name="LibSource"
-                                Margin="0"
+                                Margin="-1"
                                 d:ItemsSource="{d:SampleData ItemCount=2}"
-                                ItemsSource="{Binding ViewModel.AudioLibrary}">
+                                ItemsSource="{Binding ViewModel.Connections}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <ui:CardControl
-                                            Margin="0"
-                                            Padding="12,12,12,12"
-                                            Header="{Binding Path=.}">
+                                        <ui:CardControl Margin="0" Padding="12,12,12,12">
+                                            <ui:CardControl.Header>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="auto" />
+                                                        <ColumnDefinition Width="auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <ui:TextBlock
+                                                        Grid.Column="0"
+                                                        FontTypography="Body"
+                                                        Text="{Binding Path=., Converter={StaticResource ConnectionInformationConveter}}" />
+                                                    <ui:InfoBadge
+                                                        Grid.Column="1"
+                                                        Margin="3,-2,0,0"
+                                                        Severity="Attention"
+                                                        Value="{Binding Path=DbType, Converter={StaticResource InfoBadgeValueConverter}}" />
+                                                </Grid>
+                                            </ui:CardControl.Header>
                                             <ui:Button
                                                 Command="{Binding ViewModel.RemoveConnectionCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:SettingsPage}}"
-                                                CommandParameter="{Binding Path=.}"
+                                                CommandParameter="{Binding Path=Id}"
                                                 Icon="{ui:SymbolIcon Dismiss24}" />
                                         </ui:CardControl>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                                 <ListBox.ItemContainerStyle>
                                     <Style BasedOn="{StaticResource DefaultListBoxItemStyle}" TargetType="{x:Type ListBoxItem}">
-                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="Margin" Value="-1" />
+                                        <Setter Property="Padding" Value="0" />
                                     </Style>
                                 </ListBox.ItemContainerStyle>
                             </ListBox>

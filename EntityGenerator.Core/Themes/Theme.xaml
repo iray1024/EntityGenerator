@@ -5,4 +5,5 @@
 
     <converters:OracleInstanceLocateConverter x:Key="OracleInstanceLocateConverter" />
     <converters:IPAddressConverter x:Key="IPAddressConverter" />
+    <converters:DatabaseDriverProviderConverter x:Key="DatabaseDriverProviderConverter" />
 </ResourceDictionary>

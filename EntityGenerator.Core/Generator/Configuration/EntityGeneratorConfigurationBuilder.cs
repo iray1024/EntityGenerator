@@ -1,4 +1,4 @@
-﻿namespace EntityGenerator.Core.Generator;
+﻿namespace EntityGenerator.Core.Generator.Configuration;
 
 public class EntityGeneratorConfigurationBuilder
 {

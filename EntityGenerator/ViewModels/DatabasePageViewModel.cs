@@ -6,6 +6,7 @@ using EntityGenerator.Core.Framework.Attributes;
 using EntityGenerator.Core.Framework.Utils;
 using EntityGenerator.Core.Generator;
 using EntityGenerator.Core.Generator.Abstractions;
+using EntityGenerator.Core.Generator.Options;
 using EntityGenerator.Core.Metadata;
 using EntityGenerator.Core.Models;
 using EntityGenerator.Views.Windows;
@@ -277,8 +278,9 @@ public partial class DatabasePageViewModel : ObservableObject
 
                 Application.Current.Dispatcher.Invoke(() => dialog.Content = "导出中...");
 
-                var generateOptions = AppCore.GetRequiredService<IOptions<GenerateOptions>>().Value;
-                var generator = AppCore.GetRequiredKeyedService<IEntityGenerator>(Connection.DbType);
+                var generateOptions = AppCore.GetRequiredService<IOptionsSnapshot<GenerateOptions>>().Value;
+                var generatorFactory = AppCore.GetRequiredKeyedService<IEntityGeneratorFactory>(Connection.DbType);
+                var generator = generatorFactory.Create(generateOptions.DatabaseDriverProviderType);
 
                 var generateContexts = tables.Select(x => GenerationContext.FromOptions(generateOptions, x.Metadata));
 

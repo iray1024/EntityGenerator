@@ -1,6 +1,6 @@
 ﻿using System.IO;
 
-namespace EntityGenerator.Core.Generator;
+namespace EntityGenerator.Core.Generator.Configuration;
 
 /// <summary>
 /// 生成器配置

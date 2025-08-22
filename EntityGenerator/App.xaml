@@ -20,6 +20,8 @@
 
             <converters:ListNotEmptyConverter x:Key="ListNotEmptyConverter" />
             <converters:VisibilityConverter x:Key="VisibilityConverter" />
+            <converters:ConnectionInformationConveter x:Key="ConnectionInformationConveter" />
+            <converters:InfoBadgeValueConverter x:Key="InfoBadgeValueConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

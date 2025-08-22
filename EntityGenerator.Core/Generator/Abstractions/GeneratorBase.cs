@@ -40,7 +40,6 @@ internal abstract class GeneratorBase : IEntityGenerator
         }
 
         template ??= await RazorEngine.CompileTemplateAsync(TemplateKey);
-
         var result = await RazorEngine.RenderTemplateAsync(template, generationContext);
 
         result = result.Replace("<br />", string.Empty);
@@ -48,7 +47,7 @@ internal abstract class GeneratorBase : IEntityGenerator
         await OutputAsync(generationContext, result);
     }
 
-    private static async Task OutputAsync(GenerationContext generationContext, string templateContent)
+    protected static async Task OutputAsync(GenerationContext generationContext, string templateContent, string? filename = null)
     {
         var outputPath = _rootPath;
         if (!string.IsNullOrWhiteSpace(generationContext.OutputPath))
@@ -62,7 +61,9 @@ internal abstract class GeneratorBase : IEntityGenerator
         }
 
         using var fileStream = new FileStream(
-            Path.Combine(outputPath, $"{generationContext.TableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty)}{generationContext.Suffix}.cs"), FileMode.Create, FileAccess.Write);
+            Path.Combine(outputPath, $"{(string.IsNullOrWhiteSpace(filename)
+                ? generationContext.TableMetadata.TableName.Humanize().Transform(To.LowerCase, To.TitleCase).Replace(" ", string.Empty) + generationContext.Suffix
+                : filename)}.cs"), FileMode.Create, FileAccess.Write);
         using var writer = new StreamWriter(fileStream, Encoding.UTF8);
 
         await writer.WriteAsync(templateContent.AsMemory(), AppCore.StoppingToken);

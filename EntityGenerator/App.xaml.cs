@@ -2,7 +2,7 @@
 using EntityGenerator.Core.Common;
 using EntityGenerator.Core.Connector;
 using EntityGenerator.Core.Framework.Abstractions;
-using EntityGenerator.Core.Generator;
+using EntityGenerator.Core.Generator.Options;
 using EntityGenerator.Services;
 using EntityGenerator.Settings;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +36,7 @@ public partial class App : Application
             services.AddOptions<GenerateOptions>()
                 .Configure<ISettingsService, IServiceProvider>((options, settings, provider) =>
                 {
+                    options.DatabaseDriverProviderType = settings.Settings.GenerateOptions.DatabaseDriverProviderType;
                     options.Namespace = settings.Settings.GenerateOptions.Namespace;
                     options.Suffix = settings.Settings.GenerateOptions.Suffix;
                     options.BaseClass = settings.Settings.GenerateOptions.BaseClass;
