@@ -1,5 +1,6 @@
 ﻿using EntityGenerator.Core.Connector.Abstractions;
 using EntityGenerator.Core.Connector.Oracle;
+using EntityGenerator.Core.Connector.PostgreSql;
 using EntityGenerator.Core.Generator.Options;
 using SqlSugar;
 using Wpf.Ui.Appearance;
@@ -60,11 +61,18 @@ internal class SettingsJsonConverter<T> : JsonConverter<T>
                                         switch (dbType)
                                         {
                                             case (int)DbType.Oracle:
-                                                var connection = JsonSerializer.Deserialize<OracleConnection>(doc.RootElement.GetRawText());
-
-                                                if (connection is not null)
+                                                var oracleConnection = JsonSerializer.Deserialize<OracleConnection>(doc.RootElement.GetRawText());
+                                                if (oracleConnection is not null)
                                                 {
-                                                    settings.Connections.Add(connection);
+                                                    settings.Connections.Add(oracleConnection);
+                                                }
+
+                                                break;
+                                            case (int)DbType.PostgreSQL:
+                                                var postgreSQLConnection = JsonSerializer.Deserialize<PostgreSqlConnection>(doc.RootElement.GetRawText());
+                                                if (postgreSQLConnection is not null)
+                                                {
+                                                    settings.Connections.Add(postgreSQLConnection);
                                                 }
 
                                                 break;
@@ -78,7 +86,7 @@ internal class SettingsJsonConverter<T> : JsonConverter<T>
 
                         break;
                     case nameof(settings.GenerateOptions):
-                        {                           
+                        {
                             using var doc = JsonDocument.ParseValue(ref reader);
 
                             var generateOptions = JsonSerializer.Deserialize<GenerateOptions>(doc.RootElement.GetRawText());
@@ -90,7 +98,9 @@ internal class SettingsJsonConverter<T> : JsonConverter<T>
                         }
 
                         break;
-                };
+                }
+
+                ;
             }
         }
 
