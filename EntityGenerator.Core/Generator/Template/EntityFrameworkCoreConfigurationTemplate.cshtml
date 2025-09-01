@@ -51,4 +51,5 @@ public partial class @(baseName)Map : IEntityTypeConfiguration<@fullName>
         @:builder.Property(t => t.@(column.ColumnName.Humanize().Transform(WordSegmentor.WordCase))).HasColumnName("@column.ColumnName")@if (column.IsNullable) { <text>.IsRequired(false);</text> } else { <text>.IsRequired();</text> }
     }
 }
+    }
 }
