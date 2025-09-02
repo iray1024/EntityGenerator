@@ -1,4 +1,5 @@
 ﻿using EntityGenerator.Core;
+using EntityGenerator.Core.Generator.Options;
 using EntityGenerator.ViewModels;
 using System.Globalization;
 using System.Windows;
@@ -28,6 +29,22 @@ public partial class GenerateWindow : FluentWindow
             {
                 Title = "生成配置",
                 Content = "实体的命名空间是必填项",
+                CloseButtonText = "确定"
+            };
+
+            await messageBox.ShowDialogAsync(true, AppCore.StoppingToken);
+
+            return;
+        }
+
+        if (ProviderType.SelectedValue is DatabaseDriverProviderType.EntityFrameworkCore && (
+            Validation.GetHasError(EntityConfigurationNamespaceTextBox) ||
+            string.IsNullOrWhiteSpace(EntityConfigurationNamespaceTextBox.Text)))
+        {
+            var messageBox = new Wpf.Ui.Controls.MessageBox
+            {
+                Title = "生成配置",
+                Content = "实体配置的命名空间是必填项",
                 CloseButtonText = "确定"
             };
 

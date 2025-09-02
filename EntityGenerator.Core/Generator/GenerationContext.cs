@@ -1,5 +1,6 @@
 ﻿using EntityGenerator.Core.Generator.Metadata;
 using EntityGenerator.Core.Generator.Options;
+using System.Diagnostics.Contracts;
 
 namespace EntityGenerator.Core.Generator;
 
@@ -22,6 +23,8 @@ public sealed class GenerationContext
     /// 实体命名空间
     /// </summary>
     public string? Namespace { get; set; }
+
+    public string? EntityConfigurationNamespace { get; set; }
 
     /// <summary>
     /// 实体后缀名
@@ -53,12 +56,18 @@ public sealed class GenerationContext
         var context = new GenerationContext();
 
         context.TableMetadata = tableMetadata;
-        context.Namespace = generateOptions.Namespace;
-        context.Suffix = generateOptions.Suffix;
-        context.BaseClass = generateOptions.BaseClass;
-        context.Interfaces = generateOptions.Interfaces;
-        context.Usings = generateOptions.Usings;
-        context.OutputPath = generateOptions.OutputPath;
+
+        var targetOptions = generateOptions.Options.FirstOrDefault(x => x.DatabaseDriverProviderType == generateOptions.SelectedProviderType);
+
+        Contract.Assert(targetOptions is not null);
+
+        context.Namespace = targetOptions.Namespace;
+        context.EntityConfigurationNamespace = (targetOptions as EntityframeworkCoreGenerateOptionsItem)?.EntityConfigurationNamespace;
+        context.Suffix = targetOptions.Suffix;
+        context.BaseClass = targetOptions.BaseClass;
+        context.Interfaces = targetOptions.Interfaces;
+        context.Usings = targetOptions.Usings;
+        context.OutputPath = targetOptions.OutputPath;
 
         return context;
     }

@@ -280,7 +280,7 @@ public partial class DatabasePageViewModel : ObservableObject
 
                 var generateOptions = AppCore.GetRequiredService<IOptionsSnapshot<GenerateOptions>>().Value;
                 var generatorFactory = AppCore.GetRequiredKeyedService<IEntityGeneratorFactory>(Connection.DbType);
-                var generator = generatorFactory.Create(generateOptions.DatabaseDriverProviderType);
+                var generator = generatorFactory.Create(generateOptions.SelectedProviderType);
 
                 var generateContexts = tables.Select(x => GenerationContext.FromOptions(generateOptions, x.Metadata));
 

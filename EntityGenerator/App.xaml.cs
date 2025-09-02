@@ -36,13 +36,8 @@ public partial class App : Application
             services.AddOptions<GenerateOptions>()
                 .Configure<ISettingsService, IServiceProvider>((options, settings, provider) =>
                 {
-                    options.DatabaseDriverProviderType = settings.Settings.GenerateOptions.DatabaseDriverProviderType;
-                    options.Namespace = settings.Settings.GenerateOptions.Namespace;
-                    options.Suffix = settings.Settings.GenerateOptions.Suffix;
-                    options.BaseClass = settings.Settings.GenerateOptions.BaseClass;
-                    options.Interfaces = settings.Settings.GenerateOptions.Interfaces;
-                    options.Usings = settings.Settings.GenerateOptions.Usings;
-                    options.OutputPath = settings.Settings.GenerateOptions.OutputPath;
+                    options.SelectedProviderType = settings.Settings.GenerateOptions.SelectedProviderType;
+                    options.Options = settings.Settings.GenerateOptions.Options;
                 });
 
             services.Register(SqlSugar.DbType.Oracle, (ImageSource)Current.Resources["Oracle"]);
