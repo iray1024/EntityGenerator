@@ -33,7 +33,7 @@ public partial class @(baseName)Map : IEntityTypeConfiguration<@fullName>
         var primaryColumnName = primaryColumn.ColumnName.Humanize().Transform(WordSegmentor.WordCase);
 
         @:builder.HasKey(t => t.@primaryColumnName);
-        @:builder.Property(t => t.@primaryColumnName).HasColumnName("@primaryColumn.ColumnName")
+        @:builder.Property(t => t.@primaryColumnName).HasColumnName("@primaryColumn.ColumnName")@if (!primaryColumn.IsIdentity) { <text>;</text> }
         @if (primaryColumn.IsIdentity)
         {
             @:.HasDefaultValueSql("SEQ_@(Model.TableMetadata.TableName).NEXTVAL")
