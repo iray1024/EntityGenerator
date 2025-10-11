@@ -62,7 +62,8 @@ public partial class GenerateWindowViewModel : ObservableObject
 
         SelectedProviderType = options.Value.SelectedProviderType;
 
-        var targetOptions = options.Value.Options.FirstOrDefault(x => x.DatabaseDriverProviderType == SelectedProviderType);
+        var targetOptions = options.Value.Options.FirstOrDefault(x => x.DatabaseDriverProviderType == SelectedProviderType)
+            ?? GenerateOptionsItem.Create(SelectedProviderType);
 
         Contract.Assert(targetOptions is not null);
 
