@@ -2,11 +2,6 @@
 @using Humanizer;
 @using EntityGenerator.Core.Common;
 @using EntityGenerator.Core.Extensions;
-@foreach (var _using in Model.Usings)
-{
-    <text>using @_using;</text><br />
-}
-
 namespace @Model.Namespace;
 
 @if (!string.IsNullOrEmpty(@Model.TableMetadata.Description))

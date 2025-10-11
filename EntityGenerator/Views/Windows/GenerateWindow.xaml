@@ -81,7 +81,7 @@
                         MinWidth="300"
                         Margin="1,22,0,12"
                         HorizontalAlignment="Left"
-                        PlaceholderText="实体的命名空间">
+                        PlaceholderText="eg: Demo.Entities">
                         <ui:TextBox.Text>
                             <Binding
                                 NotifyOnValidationError="True"
@@ -106,7 +106,7 @@
                         MinWidth="300"
                         Margin="1,22,0,12"
                         HorizontalAlignment="Left"
-                        PlaceholderText="实体配置的命名空间">
+                        PlaceholderText="eg: Demo.Entities.Mapping">
                         <ui:TextBox.Text>
                             <Binding
                                 NotifyOnValidationError="True"
