@@ -21,6 +21,11 @@ public class TableMetadata
     public string? Description { get; set; }
 
     /// <summary>
+    /// 是否为视图
+    /// </summary>
+    public bool IsView { get; set; }
+
+    /// <summary>
     /// 列元数据
     /// </summary>
     public ColumnMetadata[] Columns { get; set; } = [];

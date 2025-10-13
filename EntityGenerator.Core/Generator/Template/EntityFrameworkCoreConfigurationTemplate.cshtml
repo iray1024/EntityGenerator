@@ -2,6 +2,7 @@
 @using Humanizer;
 @using EntityGenerator.Core.Common;
 @using EntityGenerator.Core.Extensions;
+using @Model.Namespace;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 @foreach (var _using in Model.Usings)
@@ -25,8 +26,16 @@ public partial class @(baseName)Map : IEntityTypeConfiguration<@fullName>
 {
     public void Configure(EntityTypeBuilder<@fullName> builder)
     {
-        builder.ToTable("@Model.TableMetadata.TableName");
-
+@{
+    if (Model.TableMetadata.IsView)
+    {
+        @:builder.ToView("@Model.TableMetadata.TableName").HasNoKey();
+    }
+    else
+    {
+        @:builder.ToTable("@Model.TableMetadata.TableName");
+    }
+} 
 @{
     var primaryColumn = Model.TableMetadata.Columns.FirstOrDefault(x => x.IsPrimaryKey);
     if (primaryColumn is not null)

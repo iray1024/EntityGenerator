@@ -72,7 +72,8 @@ internal sealed class OracleMetadataLoader(ISqlSugarClient sugarClient) : IMetad
                 {
                     TableName = x.Name,
                     Schema = schema,
-                    Description = x.Description
+                    Description = x.Description,
+                    IsView = x.Name.StartsWith("V", StringComparison.OrdinalIgnoreCase)
                 });
 
             IEnumerable<string?> sequences;
