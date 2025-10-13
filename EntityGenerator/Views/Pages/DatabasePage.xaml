@@ -70,11 +70,12 @@
                     HorizontalAlignment="Stretch"
                     VerticalContentAlignment="Top"
                     d:ItemsSource="{d:SampleData ItemCount=2}"
-                    ItemsSource="{Binding ViewModel.Schemas, Mode=OneWay}">
+                    ItemsSource="{Binding ViewModel.Schemas, Mode=OneWay}"
+                    SelectionChanged="OnSchemaSelectionChanged">
                     <ui:ListView.ItemTemplate>
                         <DataTemplate DataType="{x:Type models:SchemaModel}">
                             <Grid Margin="5">
-                                <TextBlock MouseLeftButtonDown="OnSchemaMouseLeftButtonDown" Text="{Binding Name}" />
+                                <TextBlock Text="{Binding Name}" />
                             </Grid>
                         </DataTemplate>
                     </ui:ListView.ItemTemplate>

@@ -26,20 +26,6 @@ public partial class DatabasePage : Page, Wpf.Ui.Abstractions.Controls.INavigati
 
     public DatabasePageViewModel ViewModel { get; set; }
 
-    private async void OnSchemaMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        if (e.Source is TextBlock { DataContext: SchemaModel model })
-        {
-            await _cancellationTokenSource.CancelAsync();
-            _cancellationTokenSource = new();
-            FilterBox.Clear();
-
-            await ViewModel.LoadTablesAsync(model, _cancellationTokenSource.Token);
-
-            AllCheckBox.IsChecked = false;
-        }
-    }
-
     private async void OnGenerateButtonClick(object sender, RoutedEventArgs e)
     {
         await ViewModel.Generate();
@@ -113,5 +99,19 @@ public partial class DatabasePage : Page, Wpf.Ui.Abstractions.Controls.INavigati
     Task Wpf.Ui.Abstractions.Controls.INavigationAware.OnNavigatedFromAsync()
     {
         return Task.CompletedTask;
+    }
+
+    private async void OnSchemaSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.AddedItems is [SchemaModel model, ..])
+        {
+            await _cancellationTokenSource.CancelAsync();
+            _cancellationTokenSource = new();
+            FilterBox.Clear();
+
+            await ViewModel.LoadTablesAsync(model, _cancellationTokenSource.Token);
+
+            AllCheckBox.IsChecked = false;
+        }
     }
 }
