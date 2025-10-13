@@ -112,9 +112,10 @@
                                     HorizontalAlignment="Left"
                                     Command="{Binding ViewModel.SingleCheckedCommand, RelativeSource={RelativeSource AncestorType=local:DatabasePage, Mode=FindAncestor}}"
                                     CommandParameter="{Binding ElementName=AllCheckBox, Mode=OneWay}"
-                                    Content="{Binding Metadata.TableName}"
                                     IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                    ToolTip="{Binding Metadata.TableName}" />
+                                    ToolTip="{Binding Metadata.TableName}">
+                                    <ui:TextBlock Text="{Binding Metadata.TableName}" />
+                                </CheckBox>
                                 <TextBlock
                                     MaxWidth="360"
                                     Margin="0,0,24,0"
